@@ -1,20 +1,26 @@
 {
-  "repositories": [
-    {
-      "type": "vcs",
-      "url": "https://github.com/wpcodefactory/wpfactory-cross-selling"
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "https://github.com/wpcodefactory/wpfactory-cross-selling"
+        },
+        {
+            "type": "vcs",
+            "url": "https://github.com/wpcodefactory/wpfactory-admin-menu"
+        },
+        {
+            "type": "vcs",
+            "url": "https://github.com/wpcodefactory/wpfactory-ai"
+        }
+    ],
+    "require": {
+        "wpfactory/wpfactory-cross-selling": "*",
+        "wpfactory/wpfactory-admin-menu": "*",
+        "wpfactory/wpfactory-ai": "^1.8"
     },
-    {
-      "type": "vcs",
-      "url": "https://github.com/wpcodefactory/wpfactory-admin-menu"
+    "config": {
+        "preferred-install": "dist",
+        "autoloader-suffix": "WPFactoryStockSnapshotForWooCommerce",
+        "platform-check": false
     }
-  ],
-  "require": {
-    "wpfactory/wpfactory-cross-selling": "*",
-    "wpfactory/wpfactory-admin-menu": "*"
-  },
-  "config": {
-    "preferred-install": "dist",
-    "autoloader-suffix": "WPFactoryStockSnapshotForWooCommerce"
-  }
 }

@@ -2,21 +2,20 @@
 # This file is distributed under the GNU General Public License v3.0.
 msgid ""
 msgstr ""
-"Project-Id-Version: Stock History & Reports Manager for WooCommerce 2.3.1\n"
+"Project-Id-Version: Stock History & Reports Manager for WooCommerce 3.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/stock-snapshot-for-woocommerce\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-18T10:36:56+00:00\n"
+"POT-Creation-Date: 2026-12-16T20:42:26+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.11.0\n"
+"X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: stock-snapshot-for-woocommerce\n"
 
 #. Plugin Name of the plugin
 #: stock-snapshot-for-woocommerce.php
-#: includes/class-alg-wc-stock-snapshot.php:237
 msgid "Stock History & Reports Manager for WooCommerce"
 msgstr ""
 
@@ -40,663 +39,1668 @@ msgstr ""
 msgid "https://wpfactory.com"
 msgstr ""
 
-#: includes/class-alg-wc-stock-snapshot-admin-context-desc.php:90
-msgid "product update"
+#: includes/class-alg-wc-stock-snapshot-admin.php:136
+#: includes/v3/class-alg-wc-stock-snapshot-ai.php:64
+msgid "Stock History"
 msgstr ""
 
-#: includes/class-alg-wc-stock-snapshot-admin-context-desc.php:93
-msgid "product variation update"
+#: includes/class-alg-wc-stock-snapshot-admin.php:137
+msgid "Stock History & Reports Manager"
 msgstr ""
 
-#: includes/class-alg-wc-stock-snapshot-admin-context-desc.php:96
-msgid "manual snapshot"
+#: includes/class-alg-wc-stock-snapshot-admin.php:218
+msgid "Delete all stock history? This cannot be undone."
 msgstr ""
 
-#: includes/class-alg-wc-stock-snapshot-admin-context-desc.php:100
-msgid "periodic snapshot"
+#: includes/class-alg-wc-stock-snapshot-admin.php:219
+msgid "Working..."
 msgstr ""
 
-#: includes/class-alg-wc-stock-snapshot-admin-context-desc.php:103
-msgid "URL snapshot"
+#: includes/class-alg-wc-stock-snapshot-admin.php:220
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:989
+msgid "On"
 msgstr ""
 
-#: includes/class-alg-wc-stock-snapshot-admin-context-desc.php:145
-msgid "checkout"
+#: includes/class-alg-wc-stock-snapshot-admin.php:221
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:989
+msgid "Off"
 msgstr ""
 
-#: includes/class-alg-wc-stock-snapshot-admin-context-desc.php:146
-msgid "checkout page"
+#. translators: %s: link to the Stock History screen.
+#: includes/class-alg-wc-stock-snapshot-admin.php:275
+#, php-format
+msgid "Stock History has a new home with faster reports, order numbers on every sale and stock adjustments: %s"
 msgstr ""
 
-#: includes/class-alg-wc-stock-snapshot-admin-context-desc.php:154
-#: includes/class-alg-wc-stock-snapshot-admin-context-desc.php:204
-msgid "order edit"
-msgstr ""
-
-#: includes/class-alg-wc-stock-snapshot-admin-context-desc.php:155
-#: includes/class-alg-wc-stock-snapshot-admin-context-desc.php:205
-msgid "order edit page"
-msgstr ""
-
-#: includes/class-alg-wc-stock-snapshot-admin-context-desc.php:160
-#: includes/class-alg-wc-stock-snapshot-admin-context-desc.php:210
-msgid "product edit"
-msgstr ""
-
-#: includes/class-alg-wc-stock-snapshot-admin-context-desc.php:161
-#: includes/class-alg-wc-stock-snapshot-admin-context-desc.php:211
-msgid "product edit page"
-msgstr ""
-
-#: includes/class-alg-wc-stock-snapshot-admin-context-desc.php:171
-msgid "Tom's product editor"
-msgstr ""
-
-#: includes/class-alg-wc-stock-snapshot-admin-context-desc.php:177
-msgid "save variations"
-msgstr ""
-
-#: includes/class-alg-wc-stock-snapshot-admin-context-desc.php:180
-msgid "BEAR bulk editor"
-msgstr ""
-
-#: includes/class-alg-wc-stock-snapshot-admin-context-desc.php:183
-msgid "save items"
-msgstr ""
-
-#: includes/class-alg-wc-stock-snapshot-admin-context-desc.php:186
-msgid "refund items"
-msgstr ""
-
-#: includes/class-alg-wc-stock-snapshot-admin-context-desc.php:189
-#: includes/class-alg-wc-stock-snapshot-admin-context-desc.php:192
-msgid "AJAX"
-msgstr ""
-
-#: includes/class-alg-wc-stock-snapshot-admin-context-desc.php:220
-msgid "barcode scanner"
-msgstr ""
-
-#: includes/class-alg-wc-stock-snapshot-admin-context-desc.php:228
-msgid "frontend stock update"
-msgstr ""
-
-#: includes/class-alg-wc-stock-snapshot-admin-context-desc.php:241
-msgid "frontend stock update (variation)"
-msgstr ""
-
-#: includes/class-alg-wc-stock-snapshot-admin-context-desc.php:251
-msgid "action scheduler"
-msgstr ""
-
-#. Translators: %d: Order ID.
-#: includes/class-alg-wc-stock-snapshot-admin-context-desc.php:291
-msgid "order #%d"
-msgstr ""
-
-#: includes/class-alg-wc-stock-snapshot-admin.php:153
-msgid "Invalid product ID."
-msgstr ""
-
-#: includes/class-alg-wc-stock-snapshot-admin.php:157
-#: includes/settings/class-alg-wc-stock-snapshot-settings-report-section.php:259
-msgid "Invalid user role."
-msgstr ""
-
-#: includes/class-alg-wc-stock-snapshot-admin.php:167
-#: includes/settings/class-alg-wc-stock-snapshot-settings-report-section.php:270
-msgid "Invalid nonce."
-msgstr ""
-
-#: includes/class-alg-wc-stock-snapshot-admin.php:172
-msgid "Invalid product."
-msgstr ""
-
-#: includes/class-alg-wc-stock-snapshot-admin.php:181
-#: includes/class-alg-wc-stock-snapshot-admin.php:193
-msgid "Date"
-msgstr ""
-
-#: includes/class-alg-wc-stock-snapshot-admin.php:182
-#: includes/class-alg-wc-stock-snapshot-admin.php:194
-#: includes/class-alg-wc-stock-snapshot-admin.php:497
-#: includes/settings/class-alg-wc-stock-snapshot-settings-report.php:463
-msgid "Time"
-msgstr ""
-
-#: includes/class-alg-wc-stock-snapshot-admin.php:183
-#: includes/class-alg-wc-stock-snapshot-admin.php:195
-#: includes/class-alg-wc-stock-snapshot-admin.php:498
-#: includes/pro/class-alg-wc-stock-snapshot-emails.php:337
-#: includes/pro/class-alg-wc-stock-snapshot-emails.php:355
-msgid "Stock"
-msgstr ""
-
-#: includes/class-alg-wc-stock-snapshot-admin.php:184
-#: includes/class-alg-wc-stock-snapshot-admin.php:500
-#: includes/settings/class-alg-wc-stock-snapshot-settings-report.php:467
-msgid "Action"
-msgstr ""
-
-#: includes/class-alg-wc-stock-snapshot-admin.php:185
-#: includes/class-alg-wc-stock-snapshot-admin.php:501
-#: includes/settings/class-alg-wc-stock-snapshot-settings-report.php:468
-msgid "Context"
-msgstr ""
-
-#: includes/class-alg-wc-stock-snapshot-admin.php:186
-#: includes/class-alg-wc-stock-snapshot-admin.php:502
-#: includes/settings/class-alg-wc-stock-snapshot-settings-report.php:469
-msgid "Order ID"
-msgstr ""
-
-#: includes/class-alg-wc-stock-snapshot-admin.php:187
-#: includes/class-alg-wc-stock-snapshot-admin.php:503
-#: includes/settings/class-alg-wc-stock-snapshot-settings-report.php:450
-#: includes/settings/class-alg-wc-stock-snapshot-settings-report.php:470
-msgid "User"
-msgstr ""
-
-#. Translators: %s: Number of products.
 #: includes/class-alg-wc-stock-snapshot-admin.php:276
-msgid "Snapshot taken for %s product(s)."
+msgid "WPFactory > Stock History"
 msgstr ""
 
-#. Translators: %s: Number of products.
-#: includes/class-alg-wc-stock-snapshot-admin.php:292
-msgid "%s product snapshots deleted."
+#: includes/class-alg-wc-stock-snapshot-admin.php:295
+#: includes/class-alg-wc-stock-snapshot-admin.php:842
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:823
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:220
+#: includes/v3/class-alg-wc-stock-snapshot-ai.php:257
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:115
+msgid "You cannot use this screen."
 msgstr ""
 
-#: includes/class-alg-wc-stock-snapshot-admin.php:304
-msgid "Plugin transients cleared."
+#: includes/class-alg-wc-stock-snapshot-admin.php:390
+msgid "Settings saved."
 msgstr ""
 
-#: includes/class-alg-wc-stock-snapshot-admin.php:327
-#: includes/class-alg-wc-stock-snapshot.php:236
-#: includes/pro/class-alg-wc-stock-snapshot-emails.php:395
-#: includes/settings/class-alg-wc-stock-snapshot-settings-emails.php:98
-#: includes/settings/class-alg-wc-stock-snapshot-settings.php:33
-msgid "Stock Snapshot"
+#: includes/class-alg-wc-stock-snapshot-admin.php:402
+msgid "New link created. Update it wherever you used the old one."
 msgstr ""
 
-#: includes/class-alg-wc-stock-snapshot-admin.php:363
-msgid "Guest"
+#: includes/class-alg-wc-stock-snapshot-admin.php:433
+msgid "This product does not track stock. Turn on \"Track stock quantity\" in its Inventory tab first."
 msgstr ""
 
-#. Translators: %d: User ID.
-#: includes/class-alg-wc-stock-snapshot-admin.php:367
-msgid "User #%d"
+#: includes/class-alg-wc-stock-snapshot-admin.php:452
+msgid "WooCommerce did not change the stock."
 msgstr ""
 
-#: includes/class-alg-wc-stock-snapshot-admin.php:499
-#: includes/settings/class-alg-wc-stock-snapshot-settings-report.php:465
-msgid "Adjustment"
+#: includes/class-alg-wc-stock-snapshot-admin.php:472
+msgid "Pick a product first."
 msgstr ""
 
-#: includes/class-alg-wc-stock-snapshot-admin.php:516
-msgid "Export to CSV"
+#: includes/class-alg-wc-stock-snapshot-admin.php:475
+msgid "Enter a quantity above zero (or choose \"Set stock to\" for zero)."
 msgstr ""
 
-#: includes/class-alg-wc-stock-snapshot-admin.php:521
-msgid "No data yet."
+#. translators: 1: product name, 2: new stock.
+#: includes/class-alg-wc-stock-snapshot-admin.php:486
+#, php-format
+msgid "Stock of %1$s is now %2$s."
 msgstr ""
 
-#: includes/class-alg-wc-stock-snapshot-core.php:227
-msgid "Invalid URL secret key."
+#: includes/class-alg-wc-stock-snapshot-admin.php:506
+msgid "This change cannot be undone."
 msgstr ""
 
-#: includes/class-alg-wc-stock-snapshot-shortcodes.php:73
-msgid "No restocked products found."
+#: includes/class-alg-wc-stock-snapshot-admin.php:510
+msgid "The product no longer exists."
 msgstr ""
 
-#: includes/class-alg-wc-stock-snapshot.php:188
-msgid "Settings"
+#. translators: %d: history row number.
+#: includes/class-alg-wc-stock-snapshot-admin.php:514
+#, php-format
+msgid "undo of change #%d"
 msgstr ""
 
-#: includes/class-alg-wc-stock-snapshot.php:193
-msgid "Go Pro"
+#: includes/class-alg-wc-stock-snapshot-admin.php:519
+msgid "Change undone."
 msgstr ""
 
-#. Translators: %1$d: Email ID, %2$s: Email subject.
-#: includes/pro/class-alg-wc-stock-snapshot-emails.php:138
-msgid "Email #%1$d (%2$s) successfully scheduled."
+#: includes/class-alg-wc-stock-snapshot-admin.php:535
+msgid "Stock check started. Changes it finds show in the history with the reason \"Check run by hand\"."
 msgstr ""
 
-#. Translators: %1$d: Email ID, %2$s: Email subject.
-#: includes/pro/class-alg-wc-stock-snapshot-emails.php:144
-msgid "Error: Email #%1$d (%2$s) was not scheduled."
+#: includes/class-alg-wc-stock-snapshot-admin.php:536
+#: includes/v3/class-alg-wc-stock-snapshot-jobs.php:197
+msgid "A stock check is already running."
 msgstr ""
 
-#: includes/pro/class-alg-wc-stock-snapshot-emails.php:335
-#: includes/pro/class-alg-wc-stock-snapshot-emails.php:353
-msgid "SKU"
+#: includes/class-alg-wc-stock-snapshot-admin.php:550
+msgid "Type DELETE to confirm. Nothing was deleted."
 msgstr ""
 
-#: includes/pro/class-alg-wc-stock-snapshot-emails.php:336
-#: includes/pro/class-alg-wc-stock-snapshot-emails.php:354
-#: includes/settings/class-alg-wc-stock-snapshot-settings-history.php:194
-#: includes/settings/class-alg-wc-stock-snapshot-settings-report.php:449
-#: includes/settings/class-alg-wc-stock-snapshot-settings-report.php:454
-#: includes/settings/class-alg-wc-stock-snapshot-settings-report.php:460
-msgid "Product"
-msgstr ""
-
-#: includes/pro/class-alg-wc-stock-snapshot-emails.php:338
-#: includes/pro/class-alg-wc-stock-snapshot-emails.php:356
-msgid "Previous"
-msgstr ""
-
-#: includes/pro/class-alg-wc-stock-snapshot-emails.php:343
-msgid "No changes in stock."
-msgstr ""
-
-#: includes/pro/class-alg-wc-stock-snapshot-emails.php:361
-msgid "No products."
-msgstr ""
-
-#: includes/pro/class-alg-wc-stock-snapshot-emails.php:369
-#: includes/settings/class-alg-wc-stock-snapshot-settings-emails.php:117
-msgid "Stock Changes"
-msgstr ""
-
-#: includes/pro/class-alg-wc-stock-snapshot-emails.php:377
-#: includes/settings/class-alg-wc-stock-snapshot-settings-emails.php:125
-msgid "All Stock"
-msgstr ""
-
-#: includes/pro/class-alg-wc-stock-snapshot-emails.php:414
-#: includes/settings/class-alg-wc-stock-snapshot-settings-emails.php:92
-msgid "{site_title} - Stock Snapshot - {date}"
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-emails.php:33
-#: includes/settings/class-alg-wc-stock-snapshot-settings-emails.php:55
-msgid "Emails"
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-emails.php:49
-msgid "Email Options"
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-emails.php:50
-msgid "Stock snapshot (periodic, URL, manual) report emails."
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-emails.php:56
-#: includes/settings/class-alg-wc-stock-snapshot-settings-emails.php:148
-#: includes/settings/class-alg-wc-stock-snapshot-settings-general.php:115
-#: includes/settings/class-alg-wc-stock-snapshot-settings-general.php:123
-#: includes/settings/class-alg-wc-stock-snapshot-settings-general.php:130
-#: includes/settings/class-alg-wc-stock-snapshot-settings-general.php:167
-#: includes/settings/class-alg-wc-stock-snapshot-settings-general.php:175
-#: includes/settings/class-alg-wc-stock-snapshot-settings-general.php:194
-#: includes/settings/class-alg-wc-stock-snapshot-settings-general.php:219
-msgid "Enable"
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-emails.php:72
-msgid "Email address"
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-emails.php:73
-msgid "Sends stock snapshot report emails to this address."
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-emails.php:79
-msgid "Email subject"
-msgstr ""
-
-#. Translators: %s: Placeholder list.
-#: includes/settings/class-alg-wc-stock-snapshot-settings-emails.php:82
-#: includes/settings/class-alg-wc-stock-snapshot-settings-emails.php:105
-msgid "Available placeholders: %s"
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-emails.php:96
-msgid "Email heading"
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-emails.php:102
-msgid "Email content"
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-emails.php:142
-msgid "Report Email Options"
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-emails.php:147
-msgid "Daily report emails"
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-emails.php:164
-msgid "Email data"
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-emails.php:166
-msgid "One email per line."
-msgstr ""
-
-#. Translators: %s: Email data format.
-#: includes/settings/class-alg-wc-stock-snapshot-settings-emails.php:169
-msgid "Format: %s"
-msgstr ""
-
-#. Translators: %s: Email data example.
-#: includes/settings/class-alg-wc-stock-snapshot-settings-emails.php:174
-msgid "E.g.: %s"
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-general.php:33
-msgid "General"
-msgstr ""
-
-#. Translators: %1$s: Name of the constant, %2$s: "false".
-#: includes/settings/class-alg-wc-stock-snapshot-settings-general.php:55
-msgid "Crons are disabled on your site! You need to enable them by setting %1$s constant to %2$s."
-msgstr ""
-
-#. Translators: %1$s: Formatted date, %2$s: Formatted date.
-#: includes/settings/class-alg-wc-stock-snapshot-settings-general.php:70
-msgid "Next stock snapshot is scheduled at %1$s (current time is %2$s)."
-msgstr ""
-
-#. Translators: %s: "Action Scheduler".
-#: includes/settings/class-alg-wc-stock-snapshot-settings-general.php:77
-msgid "Plugin uses %s to take the stock snapshots periodically."
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-general.php:79
-msgid "Action Scheduler"
-msgstr ""
-
-#. Translators: %1$s: URL, %2$s: Hook name.
-#: includes/settings/class-alg-wc-stock-snapshot-settings-general.php:85
-msgid "Action Scheduler has a built in <a href=\"%1$s\" target=\"_blank\">administration screen</a> for monitoring, debugging and manually triggering scheduled actions. Search for the %2$s hook there."
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-general.php:108
-msgid "Stock Snapshot Options"
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-general.php:113
-msgid "Product update snapshots"
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-general.php:114
-msgid "Take snapshot on each product update."
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-general.php:121
-msgid "Extra data"
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-general.php:122
-msgid "Collect extra data in stock snapshots, e.g., user ID."
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-general.php:129
-msgid "Allow snapshots via URL"
-msgstr ""
-
-#. Translators: %s: URL.
-#: includes/settings/class-alg-wc-stock-snapshot-settings-general.php:133
-msgid "If enabled, you can take the snapshot with %s"
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-general.php:147
-msgid "URL secret key"
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-general.php:148
-msgid "Secret key for taking snapshots via URL."
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-general.php:160
-msgid "Variable Product Options"
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-general.php:165
-msgid "Include variations"
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-general.php:166
-msgid "Include variations as separate products in snapshots."
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-general.php:173
-msgid "Append variations"
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-general.php:174
-msgid "Append variations stock to the main variable product's stock in snapshots."
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-general.php:187
-msgid "Periodic Snapshots Options"
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-general.php:193
-msgid "Periodic snapshots"
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-general.php:200
-msgid "Interval (in seconds)"
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-general.php:213
-#: includes/settings/class-alg-wc-stock-snapshot-settings-tools.php:77
-msgid "Advanced Options"
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-general.php:218
-msgid "Prepare reports in background"
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-general.php:220
-msgid "Affects the \"Report\" section."
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-general.php:235
-msgid "Shortcodes"
-msgstr ""
-
-#. Translators: %s: Shortcode name.
-#: includes/settings/class-alg-wc-stock-snapshot-settings-general.php:238
-msgid "%s shortcode allows you to display recently restocked products."
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-history.php:35
-msgid "History"
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-history.php:260
-#: includes/settings/class-alg-wc-stock-snapshot-settings-report-section.php:738
-msgid "Snapshots"
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-history.php:267
-msgid "Scale"
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-history.php:273
-msgid "Years"
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-history.php:274
-msgid "Months"
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-history.php:275
-msgid "Days"
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-history.php:276
-msgid "Hours"
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-history.php:277
-msgid "Minutes"
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-history.php:278
-msgid "Seconds"
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-history.php:283
-msgid "Product categories"
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-report-section.php:480
-msgid "Last day"
-msgstr ""
-
-#. Translators: %d: Number of days.
-#: includes/settings/class-alg-wc-stock-snapshot-settings-report-section.php:483
-msgid "Last %d day"
-msgid_plural "Last %d days"
+#. translators: %s: number of rows.
+#: includes/class-alg-wc-stock-snapshot-admin.php:558
+#, php-format
+msgid "%s history row deleted."
+msgid_plural "%s history rows deleted."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/settings/class-alg-wc-stock-snapshot-settings-report-section.php:501
-msgid "Search for a user&hellip;"
+#: includes/class-alg-wc-stock-snapshot-admin.php:573
+msgid "The old history is still being imported. Try again when the import is done."
 msgstr ""
 
-#. Translators: %1$s: Customer name, %2$s Customer ID, %3$s: Customer email.
-#: includes/settings/class-alg-wc-stock-snapshot-settings-report-section.php:510
-msgid "%1$s (#%2$s &ndash; %3$s)"
+#. translators: %s: number of products.
+#: includes/class-alg-wc-stock-snapshot-admin.php:589
+#, php-format
+msgid "Old copy removed from %s product."
+msgid_plural "Old copy removed from %s products."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-alg-wc-stock-snapshot-admin.php:714
+#: includes/class-alg-wc-stock-snapshot-admin.php:1175
+#: includes/v3/class-alg-wc-stock-snapshot-privacy.php:128
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:623
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:956
+msgid "Date"
 msgstr ""
 
-#. Translators: %d: Customer ID.
-#: includes/settings/class-alg-wc-stock-snapshot-settings-report-section.php:517
-msgid "Customer #%d"
+#: includes/class-alg-wc-stock-snapshot-admin.php:715
+#: includes/class-alg-wc-stock-snapshot-admin.php:787
+#: includes/class-alg-wc-stock-snapshot-admin.php:814
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:426
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:473
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:494
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:546
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:573
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:201
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:230
+#: includes/v3/class-alg-wc-stock-snapshot-privacy.php:132
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:624
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:796
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:882
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:927
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:956
+msgid "Product"
 msgstr ""
 
-#: includes/settings/class-alg-wc-stock-snapshot-settings-report-section.php:536
-msgid "Search for a category&hellip;"
+#: includes/class-alg-wc-stock-snapshot-admin.php:716
+#: includes/class-alg-wc-stock-snapshot-admin.php:787
+#: includes/class-alg-wc-stock-snapshot-admin.php:814
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:230
+msgid "SKU"
 msgstr ""
 
-#: includes/settings/class-alg-wc-stock-snapshot-settings-report-section.php:562
-msgid "All products"
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-report-section.php:563
-msgid "Restocked products"
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-report-section.php:569
-msgid "Restocked products (excl. variations)"
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-report-section.php:674
-msgid "export"
-msgstr ""
-
-#. Translators: %s: Formatted date and time.
-#: includes/settings/class-alg-wc-stock-snapshot-settings-report-section.php:692
-msgid "From %s"
-msgstr ""
-
-#. Translators: %s: Formatted date and time.
-#: includes/settings/class-alg-wc-stock-snapshot-settings-report-section.php:698
-msgid "to %s"
-msgstr ""
-
-#. Translators: %1$s: Formatted date and time, %2$s: Timezone name.
-#: includes/settings/class-alg-wc-stock-snapshot-settings-report-section.php:707
-msgid "Local time is %1$s (%2$s)"
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-report-section.php:724
-msgid "No snapshots found."
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-report.php:33
-msgid "Report"
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-report.php:68
-msgid "Enable the \"Extra data\" option on the \"General\" settings page to filter by the user."
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-report.php:399
-msgid "Preparing data..."
-msgstr ""
-
-#: includes/settings/class-alg-wc-stock-snapshot-settings-report.php:461
+#: includes/class-alg-wc-stock-snapshot-admin.php:717
+#: includes/class-alg-wc-stock-snapshot-admin.php:787
+#: includes/class-alg-wc-stock-snapshot-admin.php:814
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:230
 msgid "Product ID"
 msgstr ""
 
-#: includes/settings/class-alg-wc-stock-snapshot-settings-report.php:462
-msgid "Product type"
+#: includes/class-alg-wc-stock-snapshot-admin.php:718
+msgid "Parent ID"
 msgstr ""
 
-#: includes/settings/class-alg-wc-stock-snapshot-settings-report.php:464
-msgid "Before"
+#: includes/class-alg-wc-stock-snapshot-admin.php:719
+#: includes/class-alg-wc-stock-snapshot-admin.php:1179
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:426
+#: includes/v3/class-alg-wc-stock-snapshot-privacy.php:136
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:625
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:933
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:956
+msgid "Change"
 msgstr ""
 
-#: includes/settings/class-alg-wc-stock-snapshot-settings-report.php:466
-msgid "After"
+#: includes/class-alg-wc-stock-snapshot-admin.php:720
+msgid "Stock before"
 msgstr ""
 
-#: includes/settings/class-alg-wc-stock-snapshot-settings-tools.php:33
-#: includes/settings/class-alg-wc-stock-snapshot-settings-tools.php:46
+#: includes/class-alg-wc-stock-snapshot-admin.php:721
+msgid "Stock after"
+msgstr ""
+
+#: includes/class-alg-wc-stock-snapshot-admin.php:722
+#: includes/class-alg-wc-stock-snapshot-admin.php:1179
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:453
+#: includes/v3/class-alg-wc-stock-snapshot-privacy.php:140
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:550
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:627
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:935
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:956
+msgid "Reason"
+msgstr ""
+
+#: includes/class-alg-wc-stock-snapshot-admin.php:723
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:201
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:230
+#: includes/v3/class-alg-wc-stock-snapshot-reports.php:96
+msgid "Order"
+msgstr ""
+
+#: includes/class-alg-wc-stock-snapshot-admin.php:724
+#: includes/class-alg-wc-stock-snapshot-admin.php:1179
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:559
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:628
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:956
+msgid "By"
+msgstr ""
+
+#: includes/class-alg-wc-stock-snapshot-admin.php:725
+msgid "Note"
+msgstr ""
+
+#: includes/class-alg-wc-stock-snapshot-admin.php:814
+msgid "List"
+msgstr ""
+
+#: includes/class-alg-wc-stock-snapshot-admin.php:814
+#: includes/class-alg-wc-stock-snapshot-admin.php:1179
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:473
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:494
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:201
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:230
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:626
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:882
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:956
+msgid "Stock"
+msgstr ""
+
+#: includes/class-alg-wc-stock-snapshot-admin.php:814
+msgid "Out of stock since"
+msgstr ""
+
+#: includes/class-alg-wc-stock-snapshot-admin.php:814
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:886
+msgid "Low stock at"
+msgstr ""
+
+#: includes/class-alg-wc-stock-snapshot-admin.php:814
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:201
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:230
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:888
+msgid "Sold per day"
+msgstr ""
+
+#: includes/class-alg-wc-stock-snapshot-admin.php:814
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:230
+msgid "Days left"
+msgstr ""
+
+#: includes/class-alg-wc-stock-snapshot-admin.php:817
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:450
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:851
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:870
+msgid "Out of stock"
+msgstr ""
+
+#: includes/class-alg-wc-stock-snapshot-admin.php:821
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:466
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:86
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:842
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:852
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:866
+msgid "Low stock"
+msgstr ""
+
+#: includes/class-alg-wc-stock-snapshot-admin.php:825
+msgid "Running out"
+msgstr ""
+
+#: includes/class-alg-wc-stock-snapshot-admin.php:845
+msgid "This link has expired. Reload the product page and try again."
+msgstr ""
+
+#: includes/class-alg-wc-stock-snapshot-admin.php:879
+msgid "Customer or checkout"
+msgstr ""
+
+#: includes/class-alg-wc-stock-snapshot-admin.php:882
+msgid "Automatic"
+msgstr ""
+
+#: includes/class-alg-wc-stock-snapshot-admin.php:884
+msgid "Guest"
+msgstr ""
+
+#. translators: %d: user ID.
+#: includes/class-alg-wc-stock-snapshot-admin.php:888
+#, php-format
+msgid "User #%d"
+msgstr ""
+
+#: includes/class-alg-wc-stock-snapshot-admin.php:917
+msgid "start"
+msgstr ""
+
+#: includes/class-alg-wc-stock-snapshot-admin.php:940
+msgid "not tracked"
+msgstr ""
+
+#. translators: %s: order number.
+#: includes/class-alg-wc-stock-snapshot-admin.php:973
+#, php-format
+msgctxt "order number"
+msgid "#%s"
+msgstr ""
+
+#: includes/class-alg-wc-stock-snapshot-admin.php:1002
+msgid "Units added and removed per day"
+msgstr ""
+
+#. translators: 1: date, 2: units in, 3: units out.
+#: includes/class-alg-wc-stock-snapshot-admin.php:1011
+#, php-format
+msgid "%1$s: +%2$s, -%3$s"
+msgstr ""
+
+#: includes/class-alg-wc-stock-snapshot-admin.php:1070
+msgid "Stock level over time"
+msgstr ""
+
+#. translators: %s: highest stock in the chart.
+#: includes/class-alg-wc-stock-snapshot-admin.php:1078
+#, php-format
+msgid "max %s"
+msgstr ""
+
+#: includes/class-alg-wc-stock-snapshot-admin.php:1138
+msgid "Stock history"
+msgstr ""
+
+#: includes/class-alg-wc-stock-snapshot-admin.php:1165
+msgid "No stock changes recorded yet. Changes appear here from the next sale, refund or edit."
+msgstr ""
+
+#: includes/class-alg-wc-stock-snapshot-admin.php:1177
+msgid "Variation"
+msgstr ""
+
+#: includes/class-alg-wc-stock-snapshot-admin.php:1183
+msgid "All variations"
+msgstr ""
+
+#. translators: %s: number of changes.
+#: includes/class-alg-wc-stock-snapshot-admin.php:1196
+#, php-format
+msgid "See all %s change"
+msgid_plural "See all %s changes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-alg-wc-stock-snapshot-admin.php:1200
+msgid "Adjust stock with a reason"
+msgstr ""
+
+#: includes/class-alg-wc-stock-snapshot-admin.php:1202
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:194
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:580
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:789
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:872
+msgid "Download CSV"
+msgstr ""
+
+#: includes/class-alg-wc-stock-snapshot-shortcodes.php:92
+msgid "No restocked products found."
+msgstr ""
+
+#: includes/class-alg-wc-stock-snapshot.php:180
+msgid "Open"
+msgstr ""
+
+#: includes/class-alg-wc-stock-snapshot.php:185
+msgid "Go Pro"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:75
+msgid "Stock changes since the last check"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:77
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:662
+msgid "Needs attention"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:93
+msgid "Stock Changes"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:93
+msgid "All Stock"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:106
+msgid "Summary"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:107
+msgid "All changes"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:108
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:663
+msgid "Restocked"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:109
+msgid "Restocked, no variations"
+msgstr ""
+
+#. translators: %s: number of rows.
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:340
+#, php-format
+msgid "And %s more: see them in your store"
+msgid_plural "And %s more: see them in your store"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:411
+msgid "No changes in stock."
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:426
+msgid "Sold"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:426
+msgid "Stock now"
+msgstr ""
+
+#. translators: %s: number of days.
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:459
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:387
+#, php-format
+msgid "About %s day left"
+msgid_plural "About %s days left"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:469
+msgid "Nothing is out of stock or running low."
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:473
+msgid "Status"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:492
+msgid "No products."
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:512
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:573
+msgid "Units sold"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:513
+msgid "Units added"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:514
+msgid "Units back from returns"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:515
+msgid "Units removed by hand"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:544
+msgid "No products were restocked."
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:546
+msgid "Added"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:546
+msgid "Last restock"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:571
+msgid "No sales."
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:619
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:757
+msgid "{site_title} - Stock Snapshot - {date}"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:621
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:758
+msgid "Stock Snapshot"
+msgstr ""
+
+#. translators: 1: start date, 2: end date.
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:646
+#, php-format
+msgid "From %1$s to %2$s."
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:657
+msgid "Stock changes per product"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:661
+msgid "Best sellers"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:691
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:799
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:918
+msgid "Stock report"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:714
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:719
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:748
+msgid "Emails"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:748
+msgid "Stock news in your inbox: after each stock check, and as daily or weekly reports."
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:754
+msgid "Email after each stock check"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:755
+msgid "Send this email"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:755
+msgid "What changed since the previous check, and what is out of stock or running low."
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:756
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:785
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:798
+msgid "Send to"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:756
+msgid "One or more addresses, separated by commas."
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:757
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:785
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:799
+msgid "Subject"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:757
+msgid "You can use {site_title} and {date}."
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:758
+msgid "Heading"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:758
+msgid "The title inside the email."
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:760
+msgid "Email layout (optional)"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:761
+msgid "HTML with these parts: {stock_changes} (changes since the last check), {needs_attention} (out of stock, running out, low stock), {all_stock} (current stock of every product, first 500). Leave empty for the standard layout."
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:763
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:809
+msgid "Save emails"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:764
+msgid "Send a test now"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:778
+msgid "Last day"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:779
+msgid "Last 7 days"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:780
+msgid "Last 14 days"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:781
+msgid "Last 30 days"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:783
+msgid "Report emails"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:784
+msgid "Send report emails"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:784
+msgid "Each line below is one email, sent at its time (your store time). Summary: sales, deliveries, best sellers, out of stock and running out."
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:785
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:794
+msgid "Report"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:785
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:795
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:418
+msgid "Period"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:785
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:796
+msgid "Send"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:785
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:797
+msgid "Time"
+msgstr ""
+
+#. translators: %s: number of days.
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:790
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:421
+#, php-format
+msgid "Last %s day"
+msgid_plural "Last %s days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:796
+msgid "Every day"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:796
+msgid "Every week"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:798
+msgid "New email: address"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:802
+msgid "Test"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:803
+msgid "Remove"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:805
+msgid "New"
+msgstr ""
+
+#. translators: %s: number of lines.
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:895
+#, php-format
+msgid "Emails saved. %s report email was skipped because its address is not valid."
+msgid_plural "Emails saved. %s report emails were skipped because their address is not valid."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:897
+msgid "Emails saved."
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:916
+msgid "That report email was not found. Save first, then try again."
+msgstr ""
+
+#. translators: %s: email address(es).
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:924
+#, php-format
+msgid "Test email sent to %s."
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-emails.php:926
+msgid "The test email could not be sent. Check the address, and that your site can send email."
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:71
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:416
+msgid "Reports"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:74
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:171
+msgid "Reorder"
+msgstr ""
+
+#. translators: %s: number of days.
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:174
+#, php-format
+msgid "What to order and when, from the sales of the last %s day. Days a product was out of stock do not count, so the pace is not too low."
+msgid_plural "What to order and when, from the sales of the last %s days. Days a product was out of stock do not count, so the pace is not too low."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:181
+msgid "Delivery takes (days)"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:182
+msgid "Order should last (days)"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:183
+msgid "Update plan"
+msgstr ""
+
+#. translators: %s: number of products.
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:189
+#, php-format
+msgid "%s product to order"
+msgid_plural "%s products to order"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:198
+msgid "Nothing to order with these numbers. Products with no sales in the period are not listed."
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:201
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:888
+msgid "Lasts"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:201
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:230
+msgid "Order by"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:203
+msgid "Now (late)"
+msgstr ""
+
+#. translators: %s: number of days.
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:208
+#, php-format
+msgid "Out of stock %s day in the period"
+msgid_plural "Out of stock %s days in the period"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:290
+msgid "Now"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:394
+msgid "Stock went below zero"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:396
+msgid "Changed outside WooCommerce (found by the stock check)"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:398
+msgid "Large drop without a sale"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:416
+msgid "Stock value over time, stock lost without a sale, and changes worth a look."
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:435
+msgid "Stock value, end of each month"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:435
+msgid "At today's prices"
+msgstr ""
+
+#. translators: 1: value, 2: units.
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:437
+#, php-format
+msgid "in stock now (%s unit)"
+msgid_plural "in stock now (%s units)"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:441
+msgid "Month end"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:441
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:453
+msgid "Units"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:441
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:453
+msgid "Value"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:449
+msgid "Stock lost without a sale"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:451
+msgid "Nothing left stock without a sale in this period."
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:453
+msgid "Products"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:457
+msgid "Edits and count corrections can also be stock found again later. Value at today's prices."
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:463
+msgid "Changes worth a look"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:465
+msgid "Nothing unusual in this period."
+msgstr ""
+
+#. translators: %s: number of changes.
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:488
+#, php-format
+msgid "%s stock change in the last 7 days looks unusual."
+msgid_plural "%s stock changes in the last 7 days look unusual."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-pro-reports.php:489
+msgid "See them"
+msgstr ""
+
+#: includes/pro/class-alg-wc-stock-snapshot-pro.php:53
+msgid "Pro for WooCommerce"
+msgstr ""
+
+#. translators: %s: number of credits.
+#: includes/v3/class-alg-wc-stock-snapshot-ai.php:124
+#, php-format
+msgid "about %s credit"
+msgid_plural "about %s credits"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-ai.php:136
+msgid "Turn on AI"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-ai.php:212
+msgid "Turn on AI first: connect this site on WPFactory > AI Credits."
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-ai.php:217
+msgid "WPFactory AI does not run Stock History tasks yet. Nothing was charged. Please try again later."
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-ai.php:234
+msgid "The AI needed more room than this request allows, so nothing was charged. Try a shorter question."
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-ai.php:236
+#: includes/v3/class-alg-wc-stock-snapshot-ai.php:537
+#: includes/v3/class-alg-wc-stock-snapshot-ai.php:643
+msgid "The AI answer was empty, so nothing was charged. Try again."
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-ai.php:470
+msgid "Ask about your stock"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-ai.php:480
+msgid "Written by AI from your stock numbers. Check before you act on it."
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-ai.php:483
+msgid "Ask a question in your own words, for example what to reorder this week, and get an answer from your stock history."
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-ai.php:484
+#: includes/v3/class-alg-wc-stock-snapshot-ai.php:494
+msgid "Ask AI"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-ai.php:491
+msgid "Your question"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-ai.php:492
+msgid "For example: What should I reorder this week?"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-ai.php:506
+msgid "Type a question first."
+msgstr ""
+
+#. translators: 1: quantity, 2: reason.
+#: includes/v3/class-alg-wc-stock-snapshot-ai.php:584
+#, php-format
+msgid "Suggested reorder: %1$s unit. %2$s"
+msgid_plural "Suggested reorder: %1$s units. %2$s"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: reason.
+#: includes/v3/class-alg-wc-stock-snapshot-ai.php:587
+#, php-format
+msgid "No reorder needed now. %s"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-ai.php:589
+msgid "Written by AI from this product's history. Check before you act on it."
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-ai.php:592
+#: includes/v3/class-alg-wc-stock-snapshot-ai.php:598
+msgid "Explain with AI"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-ai.php:597
+msgid "What happened to this product, and how many to reorder."
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-ai.php:598
+msgid "Explain again"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-ai.php:615
+msgid "Product not found."
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-jobs.php:193
+msgid "Invalid URL secret key."
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-jobs.php:197
+msgid "Stock check started."
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-privacy.php:57
+#: includes/v3/class-alg-wc-stock-snapshot-privacy.php:75
+#: includes/v3/class-alg-wc-stock-snapshot-privacy.php:124
+msgid "Stock history changes"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-privacy.php:187
+msgid "Stock History & Reports for WooCommerce"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-privacy.php:188
+msgid "When stock changes, we keep a record with the date, the product, the amount, the reason, the order number when there is one, and the user account that made the change if someone was logged in. These records stay on this site and are used for stock reports."
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-reports.php:75
+msgid "Delivery received"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-reports.php:76
+msgid "Stock count correction"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-reports.php:77
+msgid "Damaged"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-reports.php:78
+msgid "Lost or stolen"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-reports.php:79
+msgid "Customer return"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-reports.php:80
+msgid "Used in store or given away"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-reports.php:81
+#: includes/v3/class-alg-wc-stock-snapshot-reports.php:111
+msgid "Other"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-reports.php:97
+msgid "Order cancelled"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-reports.php:98
+msgid "Refund"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-reports.php:99
+msgid "Order edited"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-reports.php:100
+msgid "Product edited"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-reports.php:101
+msgid "Quick edit"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-reports.php:102
+msgid "Bulk edit"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-reports.php:103
+msgid "Import"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-reports.php:104
+msgid "App or API"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-reports.php:105
+msgid "Stock adjusted"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-reports.php:106
+msgid "Daily check"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-reports.php:107
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1058
+msgid "Check by link"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-reports.php:108
+msgid "Check run by hand"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-reports.php:109
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:410
+msgid "Changed outside WooCommerce"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-reports.php:110
+msgid "Starting level"
+msgstr ""
+
+#. translators: %d: product ID.
+#: includes/v3/class-alg-wc-stock-snapshot-reports.php:534
+#, php-format
+msgid "Deleted product #%d"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:83
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:257
+msgid "Overview"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:84
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:539
+msgid "History"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:85
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:753
+msgid "Stock on dates"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:87
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:920
+msgid "Adjust stock"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:88
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:349
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1021
+msgid "Settings"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:89
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1092
 msgid "Tools"
 msgstr ""
 
-#: includes/settings/class-alg-wc-stock-snapshot-settings-tools.php:47
-msgid "Check the box and \"Save changes\" to run the tool."
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:121
+msgid "Stock History & Reports"
 msgstr ""
 
-#: includes/settings/class-alg-wc-stock-snapshot-settings-tools.php:52
-msgid "Take snapshot"
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:121
+msgid "for WooCommerce"
 msgstr ""
 
-#: includes/settings/class-alg-wc-stock-snapshot-settings-tools.php:53
-#: includes/settings/class-alg-wc-stock-snapshot-settings-tools.php:61
-#: includes/settings/class-alg-wc-stock-snapshot-settings-tools.php:83
-msgid "Run"
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:124
+msgid "Stock History sections"
 msgstr ""
 
-#: includes/settings/class-alg-wc-stock-snapshot-settings-tools.php:54
-msgid "Takes snapshot manually."
+#. translators: %s: percent done.
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:191
+#, php-format
+msgid "Bringing your earlier stock history into the new reports: %s%% done. You can keep working; this page updates by itself."
 msgstr ""
 
-#: includes/settings/class-alg-wc-stock-snapshot-settings-tools.php:60
-msgid "Delete all snapshots"
+#. translators: %s: SKU.
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:232
+#, php-format
+msgid "SKU %s"
 msgstr ""
 
-#: includes/settings/class-alg-wc-stock-snapshot-settings-tools.php:63
-msgid "Deletes all snapshots."
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:258
+msgid "What happened to your stock in the last 7 days, and what needs attention now."
 msgstr ""
 
-#: includes/settings/class-alg-wc-stock-snapshot-settings-tools.php:65
-msgid "Please note that there is no undo for this tool."
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:267
+msgid "Units sold, 7 days"
 msgstr ""
 
-#: includes/settings/class-alg-wc-stock-snapshot-settings-tools.php:82
-msgid "Clear plugin transients"
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:268
+msgid "Units added, 7 days"
 msgstr ""
 
-#: includes/settings/class-alg-wc-stock-snapshot-settings-tools.php:84
-msgid "Affects the \"Report\" and \"History\" sections, shortcode, etc."
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:269
+msgid "Out of stock now"
 msgstr ""
 
-#: includes/settings/class-alg-wc-stock-snapshot-settings.php:66
-msgid "Reset Settings"
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:270
+msgid "Low stock now"
 msgstr ""
 
-#: includes/settings/class-alg-wc-stock-snapshot-settings.php:71
-msgid "Reset section settings"
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:279
+msgid "Units in and out, last 30 days"
 msgstr ""
 
-#: includes/settings/class-alg-wc-stock-snapshot-settings.php:72
-msgid "Reset"
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:281
+msgid "Added (deliveries, returns, edits)"
 msgstr ""
 
-#: includes/settings/class-alg-wc-stock-snapshot-settings.php:73
-msgid "Check the box and save changes to reset."
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:281
+msgid "Removed (sales, corrections)"
 msgstr ""
 
-#: includes/settings/class-alg-wc-stock-snapshot-settings.php:113
-msgid "Your settings have been reset."
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:292
+msgid "Latest changes"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:292
+msgid "All history"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:308
+msgid "Running out soon"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:310
+msgid "No sales recorded yet to estimate from."
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:322
+msgid "Restocked this week"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:324
+msgid "Nothing restocked in the last 7 days."
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:346
+msgid "Start your stock history"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:347
+msgid "From now on every sale, refund, cancelled order, edit, import and app update is recorded with its reason. Take a first stock check so you have a starting level for every product."
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:348
+msgid "Take the first stock check"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:380
+msgid "Out now"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:383
+msgid "Less than a day"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:404
+msgid "Sales"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:405
+msgid "Cancellations and refunds"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:406
+msgid "Edits by staff"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:407
+msgid "Adjustments with a reason"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:408
+msgid "Imports, apps and API"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:409
+msgid "Stock checks"
+msgstr ""
+
+#. translators: %s: product name.
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:515
+#, php-format
+msgid "History of %s"
+msgstr ""
+
+#. translators: %s: product name.
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:515
+msgid "Edit product"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:520
+msgid "Stock level, last 90 days"
+msgstr ""
+
+#. translators: %s: number of days.
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:525
+#, php-format
+msgid "Out of stock %s day"
+msgid_plural "Out of stock %s days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:539
+msgid "Every stock change with its reason. Search by product, SKU or order number."
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:548
+msgid "Product, SKU or order"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:550
+msgid "All reasons"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:555
+msgid "From"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:556
+msgid "To"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:559
+msgid "Anyone"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:568
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:775
+msgid "Show"
+msgstr ""
+
+#. translators: %s: number of changes.
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:574
+#, php-format
+msgid "%s change"
+msgid_plural "%s changes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:619
+msgid "No stock changes match these filters."
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:658
+msgid "Pages"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:753
+msgid "How many you had of each product at the end of the days you pick. Handy for month-end counts and tax reports."
+msgstr ""
+
+#. translators: %d: date number.
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:760
+#, php-format
+msgid "Date %d"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:762
+msgid "Category"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:762
+msgid "All categories"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:774
+msgid "Product or SKU"
+msgstr ""
+
+#. translators: %s: number of products.
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:780
+#, php-format
+msgid "%s product"
+msgid_plural "%s products"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:793
+msgid "No products with stock history match."
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:801
+msgid "Difference"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:819
+msgid "A dash means the product had no recorded stock yet on that date."
+msgstr ""
+
+#. translators: %s: number of days.
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:845
+#, php-format
+msgid "What to reorder: out of stock now, at or under the low stock amount, and how long stock lasts at the pace of the last %s day."
+msgid_plural "What to reorder: out of stock now, at or under the low stock amount, and how long stock lasts at the pace of the last %s days."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:861
+msgid "Out within 2 weeks"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:868
+msgid "Days of stock left"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:876
+msgid "No sales recorded in this period yet."
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:876
+msgid "Nothing here. Well stocked!"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:884
+msgid "Out since"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:895
+msgid "Before the history started"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:901
+msgid "Adjust"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:920
+msgid "Record a delivery, a count correction or a loss with its reason, so the history explains every change."
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:927
+msgid "Search by name or SKU"
+msgstr ""
+
+#. translators: 1: product name, 2: stock.
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:930
+#, php-format
+msgid "%1$s (in stock: %2$s)"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:933
+msgid "Add to stock"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:933
+msgid "Remove from stock"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:933
+msgid "Set stock to"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:934
+msgid "Quantity"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:940
+msgid "Note (optional)"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:940
+msgid "For example: supplier invoice number"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:941
+msgid "Save adjustment"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:951
+msgid "Recent adjustments"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:953
+msgid "No adjustments yet."
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:961
+msgid "Undone"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:963
+msgid "Undo"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1026
+msgid "What to record"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1027
+msgid "Record changes as they happen"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1027
+msgid "Sales, refunds, cancelled orders, edits, imports and app updates, each with its reason."
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1028
+msgid "Record who made the change"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1028
+msgid "The staff member or customer account, and where the change came from."
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1029
+msgid "Variations"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1029
+msgid "Record each variation on its own."
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1030
+msgid "Total of variable products"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1030
+msgid "Also record the total of all variations on the main product."
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1035
+msgid "Every hour"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1036
+msgid "Every 6 hours"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1037
+msgid "Twice a day"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1038
+msgid "Once a day"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1039
+msgid "Once a week"
+msgstr ""
+
+#. translators: %s: number of hours.
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1044
+#, php-format
+msgid "Every %s hour (your setting)"
+msgid_plural "Every %s hours (your setting)"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1046
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1097
+msgid "Stock check"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1048
+msgid "Compares every product with its last recorded stock and records any difference (for example a change made directly in the database or by a tool that skips WooCommerce)."
+msgstr ""
+
+#. translators: 1: date, 2: number of changes.
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1051
+#, php-format
+msgid "Last check: %1$s, %2$s change found."
+msgid_plural "Last check: %1$s, %2$s changes found."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1053
+msgid "Regular stock check"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1053
+msgid "How often"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1056
+msgid "Make a new link"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1058
+msgid "A private link that starts a stock check, for a server cron job. Keep it secret."
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1061
+msgid "Reports and storage"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1062
+msgid "Sales period for \"days left\""
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1062
+msgid "Low stock estimates how long stock lasts from the sales of this many days."
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1063
+msgid "7 days"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1063
+msgid "14 days"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1063
+msgid "30 days"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1063
+msgid "60 days"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1063
+msgid "90 days"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1063
+msgid "Sales period"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1065
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1066
+msgid "Keep history"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1065
+msgid "Older changes are removed every day. Each product keeps its stock level from that date as a starting point."
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1066
+msgid "Forever"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1066
+msgid "3 months"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1066
+msgid "6 months"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1066
+msgid "1 year"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1066
+msgid "2 years"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1066
+msgid "5 years"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1068
+msgid "Remove all data when the plugin is deleted"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1068
+msgid "Off keeps your history if you delete the plugin and install it again later."
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1069
+msgid "Save settings"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1075
+msgid "Show restocked products in your shop"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1076
+msgid "Add this shortcode to a page to list products that came back in stock:"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1077
+msgid "Options: days (restocked in the last N days), min_stock_diff (smallest restock to show), columns, limit, orderby (name, date, last_restocked), order (ASC or DESC), new_stock=\"yes\" (include products that are new in stock)."
+msgstr ""
+
+#. translators: %s: number of products checked.
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1102
+#, php-format
+msgid "Checking now: %s product done."
+msgid_plural "Checking now: %s products done."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1107
+msgid "Compare every product with its last recorded stock now, and record what changed."
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1108
+msgid "Run a stock check now"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1112
+msgid "Storage"
+msgstr ""
+
+#. translators: %s: number of rows.
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1116
+#, php-format
+msgid "%s change recorded."
+msgid_plural "%s changes recorded."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: date.
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1122
+#, php-format
+msgid "Oldest: %s."
+msgstr ""
+
+#. translators: %s: number of products.
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1131
+#, php-format
+msgid "The old copy of your history (version 2) is still stored on %s product. It is already in the new history; remove it to free space. Keep it if you might go back to version 2."
+msgid_plural "The old copy of your history (version 2) is still stored on %s products. It is already in the new history; remove it to free space. Keep it if you might go back to version 2."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1135
+msgid "Remove the old copy"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1139
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1145
+msgid "Delete all history"
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1143
+msgid "Removes every recorded change. Your products and their stock are not touched. Download a CSV from History first if you may need it."
+msgstr ""
+
+#: includes/v3/class-alg-wc-stock-snapshot-screens.php:1144
+msgid "Type DELETE to confirm"
 msgstr ""

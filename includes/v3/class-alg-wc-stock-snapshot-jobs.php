@@ -1,0 +1,646 @@
+<?php
+/**
+ * Stock History - Background jobs: import of 2.x history, the stock check (periodic, by link, by hand) and pruning.
+ *
+ * @version 3.0.0
+ * @since   3.0.0
+ *
+ * @author WPFactory
+ *
+ * @package WPFactory\WC_Stock_Snapshot
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Jobs' ) ) :
+
+	/**
+	 * Alg_WC_Stock_Snapshot_Jobs class.
+	 *
+	 * @version 3.0.0
+	 * @since   3.0.0
+	 */
+	class Alg_WC_Stock_Snapshot_Jobs {
+
+		/**
+		 * Products per batch.
+		 *
+		 * @var int
+		 */
+		const BATCH = 200;
+
+		/**
+		 * Action Scheduler group.
+		 *
+		 * @var string
+		 */
+		const GROUP = 'stock-snapshot-for-woocommerce';
+
+		/**
+		 * Import state option: status (pending|running|done), last_id, items, rows, started, finished.
+		 *
+		 * @var string
+		 */
+		const IMPORT_OPTION = 'alg_wc_stock_snapshot_import';
+
+		/**
+		 * Check state option: status (idle|running), last_id, index, items, changes, started, finished, by.
+		 *
+		 * @var string
+		 */
+		const CHECK_OPTION = 'alg_wc_stock_snapshot_check';
+
+		/**
+		 * Periodic action (name kept from 2.x so existing schedules keep running).
+		 *
+		 * @var string
+		 */
+		const PERIODIC_ACTION = 'alg_wc_stock_snapshot_action';
+
+		/**
+		 * Periodic action name (2.x property `action_scheduler->action`).
+		 *
+		 * @var string
+		 */
+		public $action = self::PERIODIC_ACTION;
+
+		/**
+		 * Log.
+		 *
+		 * @var Alg_WC_Stock_Snapshot_Log
+		 */
+		public $log;
+
+		/**
+		 * Constructor.
+		 *
+		 * @version 3.0.0
+		 * @since   3.0.0
+		 *
+		 * @param Alg_WC_Stock_Snapshot_Log $log Log.
+		 */
+		public function __construct( $log ) {
+			$this->log = $log;
+
+			add_action( 'alg_wc_stock_snapshot_import_batch', array( $this, 'import_batch' ) );
+			add_action( 'alg_wc_stock_snapshot_check_batch', array( $this, 'check_batch' ) );
+			add_action( 'alg_wc_stock_snapshot_prune', array( $this, 'prune' ) );
+
+			// Periodic check: same action, option and interval as 2.x.
+			if ( 'yes' === get_option( 'alg_wc_stock_snapshot_action_scheduler', 'yes' ) ) {
+				add_action( 'init', array( $this, 'schedule_periodic' ) );
+				add_action( self::PERIODIC_ACTION, array( $this, 'run_periodic' ) );
+			} else {
+				add_action( 'init', array( $this, 'unschedule_periodic' ) );
+			}
+			add_action( 'init', array( $this, 'schedule_prune' ) );
+
+			// Check by link (2.x "Allow snapshots via URL").
+			if ( 'yes' === get_option( 'alg_wc_stock_snapshot_url', 'no' ) ) {
+				add_action( 'init', array( $this, 'check_by_link' ) );
+			}
+
+			register_deactivation_hook( ALG_WC_STOCK_SNAPSHOT_FILE, array( $this, 'deactivate' ) );
+
+			// 2.x used WP-Cron before Action Scheduler.
+			if ( wp_next_scheduled( 'alg_wc_stock_snapshot' ) ) {
+				wp_clear_scheduled_hook( 'alg_wc_stock_snapshot' );
+			}
+		}
+
+		/**
+		 * Interval in seconds (2.x option; at least 1 hour from 3.0.0 on, see COMPAT).
+		 *
+		 * @version 3.0.0
+		 * @since   3.0.0
+		 *
+		 * @return int
+		 */
+		public static function interval() {
+			return max( HOUR_IN_SECONDS, (int) get_option( 'alg_wc_stock_snapshot_action_scheduler_interval', DAY_IN_SECONDS ) );
+		}
+
+		/**
+		 * Schedule the periodic check (keeps the 2.x action and its args, so the existing schedule is reused).
+		 *
+		 * @version 3.0.0
+		 * @since   3.0.0
+		 */
+		public function schedule_periodic() {
+			if ( ! function_exists( 'as_has_scheduled_action' ) ) {
+				return;
+			}
+			$interval = self::interval();
+			if ( false === as_has_scheduled_action( self::PERIODIC_ACTION, array( $interval ) ) ) {
+				as_unschedule_all_actions( self::PERIODIC_ACTION );
+				as_schedule_recurring_action( time() + $interval, $interval, self::PERIODIC_ACTION, array( $interval ) );
+			}
+		}
+
+		/**
+		 * Remove the periodic check.
+		 *
+		 * @version 3.0.0
+		 * @since   3.0.0
+		 */
+		public function unschedule_periodic() {
+			if ( function_exists( 'as_unschedule_all_actions' ) && function_exists( 'as_has_scheduled_action' ) && as_has_scheduled_action( self::PERIODIC_ACTION ) ) {
+				as_unschedule_all_actions( self::PERIODIC_ACTION );
+			}
+		}
+
+		/**
+		 * Deactivation: stop our scheduled work (history stays).
+		 *
+		 * @version 3.0.0
+		 * @since   3.0.0
+		 */
+		public function deactivate() {
+			if ( function_exists( 'as_unschedule_all_actions' ) ) {
+				as_unschedule_all_actions( self::PERIODIC_ACTION );
+				as_unschedule_all_actions( 'alg_wc_stock_snapshot_check_batch' );
+				as_unschedule_all_actions( 'alg_wc_stock_snapshot_prune' );
+				as_unschedule_all_actions( 'alg_wc_stock_snapshot_report_email_action' );
+				as_unschedule_all_actions( 'alg_wc_stock_snapshot_digest' );
+			}
+		}
+
+		/**
+		 * Periodic run.
+		 *
+		 * @version 3.0.0
+		 * @since   3.0.0
+		 */
+		public function run_periodic() {
+			$this->start_check( 'schedule' );
+		}
+
+		/**
+		 * Check by link: `?alg_wc_stock_snapshot=<key>` (2.x address kept).
+		 *
+		 * @version 3.0.0
+		 * @since   3.0.0
+		 */
+		public function check_by_link() {
+			if ( ! isset( $_GET['alg_wc_stock_snapshot'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- secret key link for server cron, checked below.
+				return;
+			}
+			$given = sanitize_text_field( wp_unslash( $_GET['alg_wc_stock_snapshot'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- secret key link.
+			$key   = (string) get_option( 'alg_wc_stock_snapshot_url_secret', '' );
+			if ( strlen( $key ) < 8 || ! hash_equals( $key, $given ) ) {
+				status_header( 403 );
+				nocache_headers();
+				die( esc_html__( 'Invalid URL secret key.', 'stock-snapshot-for-woocommerce' ) );
+			}
+			$started = $this->start_check( 'link' );
+			nocache_headers();
+			die( esc_html( $started ? __( 'Stock check started.', 'stock-snapshot-for-woocommerce' ) : __( 'A stock check is already running.', 'stock-snapshot-for-woocommerce' ) ) );
+		}
+
+		/**
+		 * Is a check running?
+		 *
+		 * @version 3.0.0
+		 * @since   3.0.0
+		 *
+		 * @return bool
+		 */
+		public function check_running() {
+			$state = get_option( self::CHECK_OPTION, array() );
+			if ( empty( $state['status'] ) || 'running' !== $state['status'] ) {
+				return false;
+			}
+			// A run that stalled for 2 hours is considered finished.
+			return ( ! empty( $state['touched'] ) && ( time() - (int) $state['touched'] ) < 2 * HOUR_IN_SECONDS );
+		}
+
+		/**
+		 * Start a stock check (compares every product's stock with its last row and records differences).
+		 *
+		 * @version 3.0.0
+		 * @since   3.0.0
+		 *
+		 * @param string $by schedule|link|manual.
+		 * @param bool   $now Run the first batch in this request (manual runs on small stores).
+		 *
+		 * @return bool Started.
+		 */
+		public function start_check( $by = 'manual', $now = false ) {
+			if ( $this->check_running() ) {
+				return false;
+			}
+			update_option(
+				self::CHECK_OPTION,
+				array(
+					'status'  => 'running',
+					'by'      => $by,
+					'last_id' => 0,
+					'index'   => 0,
+					'items'   => 0,
+					'changes' => 0,
+					'started' => time(),
+					'touched' => time(),
+				),
+				false
+			);
+
+			/** This action is documented in 2.x: fires when a full stock snapshot starts. */
+			do_action( 'alg_wc_stock_snapshot_take_snapshot_start' );
+
+			if ( $now || ! function_exists( 'as_enqueue_async_action' ) ) {
+				$this->check_batch();
+			} else {
+				as_enqueue_async_action( 'alg_wc_stock_snapshot_check_batch', array(), self::GROUP );
+			}
+			return true;
+		}
+
+		/**
+		 * One batch of the stock check.
+		 *
+		 * @version 3.0.0
+		 * @since   3.0.0
+		 */
+		public function check_batch() {
+			$state = get_option( self::CHECK_OPTION, array() );
+			if ( empty( $state['status'] ) || 'running' !== $state['status'] ) {
+				return;
+			}
+			if ( $this->import_needed() && function_exists( 'as_schedule_single_action' ) ) {
+				// Compare with imported history, not with nothing: wait for the import of 2.x history.
+				$this->start_import();
+				$state['touched'] = time();
+				update_option( self::CHECK_OPTION, $state, false );
+				as_schedule_single_action( time() + 5 * MINUTE_IN_SECONDS, 'alg_wc_stock_snapshot_check_batch', array(), self::GROUP );
+				return;
+			}
+			$do_variations = Alg_WC_Stock_Snapshot_Recorder::do_variations();
+			$do_total      = Alg_WC_Stock_Snapshot_Recorder::do_parent_total();
+			$source        = ( 'link' === $state['by'] ? 'check_link' : ( 'manual' === $state['by'] ? 'check_manual' : 'check' ) );
+			$ids           = $this->product_ids_after( (int) $state['last_id'], self::BATCH );
+
+			foreach ( $ids as $product_id ) {
+				$product = wc_get_product( $product_id );
+				if ( ! $product ) {
+					continue;
+				}
+				$items = array( $product );
+				if ( $do_variations && $product->is_type( 'variable' ) ) {
+					foreach ( $product->get_children() as $child_id ) {
+						$child = wc_get_product( $child_id );
+						if ( $child ) {
+							$items[] = $child;
+						}
+					}
+				}
+				foreach ( $items as $item ) {
+					$is_parent = ( $item === $product );
+					$stock     = ( $is_parent && $do_total && $product->is_type( 'variable' ) ) ?
+						Alg_WC_Stock_Snapshot_Recorder::total_stock( $product ) :
+						( $item->get_manage_stock() && ( $is_parent || 'parent' !== $item->get_manage_stock() ) ? $item->get_stock_quantity() : null );
+					$prev      = $this->log->last_stock( $item->get_id() );
+					$row       = $this->log->record(
+						$item->get_id(),
+						$stock,
+						array(
+							'source'    => $source,
+							'parent_id' => $is_parent ? 0 : $product->get_id(),
+						)
+					);
+					if ( $row ) {
+						++$state['changes'];
+					}
+
+					/** Fires per product in a full check, same arguments as 2.x (prev_stock is "-" when unknown). */
+					do_action( 'alg_wc_stock_snapshot_take_snapshot_product', $item->get_id(), $item, $stock, (int) $state['index'], ( false === $prev ? '-' : $prev ) );
+					++$state['index'];
+					++$state['items'];
+				}
+				$state['last_id'] = $product_id;
+			}
+
+			$this->log->flush();
+			$state['touched'] = time();
+
+			if ( count( $ids ) < self::BATCH ) {
+				$state['status']   = 'idle';
+				$state['finished'] = time();
+				update_option( self::CHECK_OPTION, $state, false );
+				update_option( 'alg_wc_stock_snapshot_last_check', array( 'time' => time(), 'items' => $state['items'], 'changes' => $state['changes'], 'by' => $state['by'] ), false );
+
+				/** Fires when a full stock snapshot ends (2.x). */
+				do_action( 'alg_wc_stock_snapshot_take_snapshot_end' );
+				return;
+			}
+
+			update_option( self::CHECK_OPTION, $state, false );
+			if ( function_exists( 'as_enqueue_async_action' ) ) {
+				as_enqueue_async_action( 'alg_wc_stock_snapshot_check_batch', array(), self::GROUP );
+			} else {
+				$this->check_batch();
+			}
+		}
+
+		/**
+		 * Product ids (not variations) after an id, any status but trash.
+		 *
+		 * @version 3.0.0
+		 * @since   3.0.0
+		 *
+		 * @param int $after Last id done.
+		 * @param int $limit Limit.
+		 *
+		 * @return int[]
+		 */
+		protected function product_ids_after( $after, $limit ) {
+			global $wpdb;
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- keyset paging over products for a background job.
+			return array_map( 'intval', $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'product' AND post_status NOT IN ('trash','auto-draft') AND ID > %d ORDER BY ID ASC LIMIT %d", $after, $limit ) ) );
+		}
+
+		/*
+		 * Import of 2.x history.
+		 */
+
+		/**
+		 * Does 2.x history exist that was not imported yet?
+		 *
+		 * @version 3.0.0
+		 * @since   3.0.0
+		 *
+		 * @return bool
+		 */
+		public function import_needed() {
+			$state = get_option( self::IMPORT_OPTION, array() );
+			return ( empty( $state['status'] ) || 'done' !== $state['status'] );
+		}
+
+		/**
+		 * Start the import (once; safe to call again).
+		 *
+		 * @version 3.0.0
+		 * @since   3.0.0
+		 *
+		 * @param bool $now Run the first batch in this request.
+		 */
+		public function start_import( $now = false ) {
+			$state = get_option( self::IMPORT_OPTION, array() );
+			if ( ! empty( $state['status'] ) && 'done' === $state['status'] ) {
+				return;
+			}
+			if ( empty( $state['status'] ) ) {
+				global $wpdb;
+				$total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE meta_key = '_alg_wc_stock_snapshot'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one-time import count.
+				$state = array(
+					'status'  => ( $total ? 'running' : 'done' ),
+					'last_id' => 0,
+					'items'   => 0,
+					'total'   => $total,
+					'rows'    => 0,
+					'started' => time(),
+				);
+				if ( ! $total ) {
+					$state['finished'] = time();
+				}
+				update_option( self::IMPORT_OPTION, $state, false );
+				if ( ! $total ) {
+					return;
+				}
+			}
+			if ( $now || ! function_exists( 'as_enqueue_async_action' ) ) {
+				$this->import_batch();
+			} elseif ( ! as_has_scheduled_action( 'alg_wc_stock_snapshot_import_batch' ) ) {
+				as_enqueue_async_action( 'alg_wc_stock_snapshot_import_batch', array(), self::GROUP );
+			}
+		}
+
+		/**
+		 * One import batch: 2.x rows of up to BATCH products become log rows (only changes; the first row is the
+		 * starting level). 2.x meta is left untouched, so going back to 2.3.1 keeps working.
+		 *
+		 * @version 3.0.0
+		 * @since   3.0.0
+		 */
+		public function import_batch() {
+			$state = get_option( self::IMPORT_OPTION, array() );
+			if ( empty( $state['status'] ) || 'running' !== $state['status'] ) {
+				return;
+			}
+			global $wpdb;
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- background import, keyset paging.
+			$metas = $wpdb->get_results( $wpdb->prepare( "SELECT meta_id, post_id, meta_value FROM {$wpdb->postmeta} WHERE meta_key = '_alg_wc_stock_snapshot' AND meta_id > %d ORDER BY meta_id ASC LIMIT %d", (int) $state['last_id'], self::BATCH ), ARRAY_A );
+
+			$already = $this->imported_products( wp_list_pluck( $metas, 'post_id' ) );
+
+			foreach ( $metas as $meta ) {
+				$state['last_id'] = (int) $meta['meta_id'];
+				++$state['items'];
+				$product_id = (int) $meta['post_id'];
+				if ( isset( $already[ $product_id ] ) ) {
+					continue; // Imported by an earlier, interrupted run.
+				}
+				$rows = maybe_unserialize( $meta['meta_value'] );
+				if ( ! is_array( $rows ) || ! $rows ) {
+					continue;
+				}
+				ksort( $rows, SORT_NUMERIC );
+				$parent_id = (int) wp_get_post_parent_id( $product_id );
+				$prev      = false;
+				foreach ( $rows as $time => $row ) {
+					$stock = is_array( $row ) ? ( isset( $row['stock'] ) ? $row['stock'] : null ) : $row;
+					$stock = Alg_WC_Stock_Snapshot_Log::num( $stock );
+					if ( false === $prev ) {
+						$args            = self::legacy_args( $row );
+						$args['context'] = '#' . count( $rows ) . ' ' . $args['context']; // 2.x row count: the "new stock" rule of the shortcode needs it.
+						$this->insert_legacy( $product_id, $parent_id, (int) $time, null, $stock, $args, true );
+						++$state['rows'];
+						$prev = $stock;
+						continue;
+					}
+					if ( Alg_WC_Stock_Snapshot_Log::same( $prev, $stock ) ) {
+						continue; // Unchanged snapshot.
+					}
+					$args = self::legacy_args( $row );
+					$this->insert_legacy( $product_id, $parent_id, (int) $time, $prev, $stock, $args, ( null === $prev ) );
+					++$state['rows'];
+					$prev = $stock;
+				}
+			}
+
+			$this->log->flush();
+			if ( count( $metas ) < self::BATCH ) {
+				$state['status']   = 'done';
+				$state['finished'] = time();
+				update_option( self::IMPORT_OPTION, $state, false );
+				return;
+			}
+			update_option( self::IMPORT_OPTION, $state, false );
+			if ( function_exists( 'as_enqueue_async_action' ) ) {
+				as_enqueue_async_action( 'alg_wc_stock_snapshot_import_batch', array(), self::GROUP );
+			} else {
+				$this->import_batch();
+			}
+		}
+
+		/**
+		 * Products that already have imported rows.
+		 *
+		 * @version 3.0.0
+		 * @since   3.0.0
+		 *
+		 * @param array $ids Product ids.
+		 *
+		 * @return array id => true
+		 */
+		protected function imported_products( $ids ) {
+			if ( ! $ids ) {
+				return array();
+			}
+			global $wpdb;
+			$table = $wpdb->alg_wc_stock_log;
+			$in    = implode( ',', array_map( 'absint', $ids ) );
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, integer list.
+			$found = $wpdb->get_col( "SELECT DISTINCT product_id FROM {$table} WHERE product_id IN ({$in}) AND context LIKE 'v2:%'" );
+			return array_fill_keys( array_map( 'intval', $found ), true );
+		}
+
+		/**
+		 * Insert one imported row.
+		 *
+		 * @version 3.0.0
+		 * @since   3.0.0
+		 *
+		 * @param int        $product_id Product.
+		 * @param int        $parent_id  Parent.
+		 * @param int        $time       Unix time.
+		 * @param float|null $before     Before.
+		 * @param float|null $after      After.
+		 * @param array      $args       source, order_id, user_id, context.
+		 * @param bool       $first      First row (no change).
+		 */
+		protected function insert_legacy( $product_id, $parent_id, $time, $before, $after, $args, $first ) {
+			global $wpdb;
+			$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- own table.
+				Alg_WC_Stock_Snapshot_Log::table(),
+				array(
+					'product_id'   => $product_id,
+					'parent_id'    => $parent_id,
+					'created_gmt'  => gmdate( 'Y-m-d H:i:s', $time ),
+					'stock_before' => $first ? null : $before,
+					'stock_after'  => $after,
+					'change_qty'   => ( $first || null === $before || null === $after ) ? null : ( $after - $before ),
+					'source'       => $args['source'],
+					'order_id'     => $args['order_id'],
+					'user_id'      => $args['user_id'],
+					'context'      => substr( 'v2:' . $args['context'], 0, 191 ),
+					'note'         => '',
+				)
+			);
+		}
+
+		/**
+		 * Map a 2.x row to source, order, user and context.
+		 *
+		 * @version 3.0.0
+		 * @since   3.0.0
+		 *
+		 * @param mixed $row 2.x row (number, or array with stock, hook, user_id, request_uri, action, post_type, order_id).
+		 *
+		 * @return array
+		 */
+		public static function legacy_args( $row ) {
+			$args = array(
+				'source'   => 'other',
+				'order_id' => 0,
+				'user_id'  => 0,
+				'context'  => '',
+			);
+			if ( ! is_array( $row ) ) {
+				return $args;
+			}
+			$hook   = isset( $row['hook'] ) ? (string) $row['hook'] : '';
+			$uri    = isset( $row['request_uri'] ) ? (string) $row['request_uri'] : '';
+			$action = isset( $row['action'] ) ? (string) $row['action'] : '';
+
+			$args['user_id']  = isset( $row['user_id'] ) ? absint( $row['user_id'] ) : 0;
+			$args['order_id'] = isset( $row['order_id'] ) ? absint( $row['order_id'] ) : 0;
+			$args['context']  = $hook . ( '' !== $uri ? ' ' . $uri : '' ) . ( '' !== $action ? ' ' . $action : '' );
+
+			if ( 'alg_wc_stock_snapshot_action' === $hook || 'alg_wc_stock_snapshot' === $hook ) {
+				$args['source'] = 'check';
+			} elseif ( 'alg_wc_stock_snapshot_tools_take_snapshot' === $hook || 'alg_wc_stock_snapshot_settings_saved' === $hook ) {
+				$args['source'] = 'check_manual';
+			} elseif ( 'init' === $hook && false !== strpos( $uri, 'alg_wc_stock_snapshot=' ) ) {
+				$args['source'] = 'check_link';
+			} elseif ( $args['order_id'] || false !== strpos( $uri, 'wc-ajax=checkout' ) || false !== strpos( $uri, '/wc/store' ) ) {
+				$args['source'] = 'order';
+			} elseif ( in_array( $action, array( 'woocommerce_save_order_items', 'woocommerce_add_order_item', 'woocommerce_remove_order_item', 'woocommerce_refund_line_items' ), true ) ) {
+				$args['source'] = ( 'woocommerce_refund_line_items' === $action ? 'refund' : 'order_edit' );
+			} elseif ( 'inline-save' === $action ) {
+				$args['source'] = 'quick_edit';
+			} elseif ( 'woocommerce_do_ajax_product_import' === $action ) {
+				$args['source'] = 'import';
+			} elseif ( 0 === strpos( $uri, '/wp-json/' ) ) {
+				$args['source'] = 'rest';
+			} elseif ( false !== strpos( $uri, 'post.php' ) || 'woocommerce_save_variations' === $action ) {
+				$args['source'] = 'edit';
+			} elseif ( false !== strpos( $uri, 'edit.php' ) ) {
+				$args['source'] = 'bulk_edit';
+			} elseif ( 0 === strpos( $hook, 'woocommerce_update_product' ) ) {
+				$args['source'] = 'edit';
+			}
+			return $args;
+		}
+
+		/*
+		 * Pruning (setting "Keep history").
+		 */
+
+		/**
+		 * Days to keep (0: forever).
+		 *
+		 * @version 3.0.0
+		 * @since   3.0.0
+		 *
+		 * @return int
+		 */
+		public static function keep_days() {
+			return max( 0, (int) get_option( 'alg_wc_stock_snapshot_keep_days', 0 ) );
+		}
+
+		/**
+		 * Schedule the daily prune when a limit is set.
+		 *
+		 * @version 3.0.0
+		 * @since   3.0.0
+		 */
+		public function schedule_prune() {
+			if ( ! function_exists( 'as_has_scheduled_action' ) ) {
+				return;
+			}
+			$has = as_has_scheduled_action( 'alg_wc_stock_snapshot_prune' );
+			if ( self::keep_days() && ! $has ) {
+				as_schedule_recurring_action( time() + HOUR_IN_SECONDS, DAY_IN_SECONDS, 'alg_wc_stock_snapshot_prune', array(), self::GROUP );
+			} elseif ( ! self::keep_days() && $has ) {
+				as_unschedule_all_actions( 'alg_wc_stock_snapshot_prune' );
+			}
+		}
+
+		/**
+		 * Prune old rows.
+		 *
+		 * @version 3.0.0
+		 * @since   3.0.0
+		 *
+		 * @return int Rows deleted.
+		 */
+		public function prune() {
+			$days = self::keep_days();
+			if ( ! $days ) {
+				return 0;
+			}
+			return $this->log->prune( gmdate( 'Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS ) );
+		}
+	}
+
+endif;

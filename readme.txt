@@ -2,48 +2,114 @@
 Contributors: wpcodefactory, anbinder, karzin, omardabbas
 Tags: woocommerce, stock, stock history, product stock, stock snapshot
 Requires at least: 5.3
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.3.1
+Stable tag: 3.0.0
 License: GNU General Public License v3.0
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
-Keep track of your products stock in WooCommerce.
+See every stock change with its reason, know what you had on any date, and reorder before you run out.
 
 == Description ==
 
-**Stock History & Reports Manager for WooCommerce** plugin lets you keep track of your products stock in WooCommerce.
+**Stock History & Reports Manager for WooCommerce** records every stock change in your store with its reason: an order, a cancelled order, a refund, a product edit, an import, an app, or a change made outside WooCommerce. You always know why a number changed, what you had on any date, and what to reorder.
 
-### &#9989; Main Features ###
+### What you get for free ###
 
-* Automatically take your products **stock snapshots**.
-* Customize snapshots **time interval**.
-* View and export **product's stock history**.
-* View **all stock snapshots history**.
-* Use **shortcode** to display **recently restocked products**.
-* Optionally set up **system cron** for the snapshots.
+* **History with reasons**: every change with the date, the amount, the stock after it, the reason, the order number and who made it. Search by product, SKU or order number, filter by reason, date and person, download as CSV.
+* **Stock on dates**: how many you had of each product at the end of up to four dates, for month-end counts and tax reports. Download as CSV.
+* **Low stock**: out of stock now (and since when), at or under the low stock amount, and how many days of stock are left at your sales pace.
+* **Adjust stock with a reason**: deliveries, count corrections, damaged, lost or stolen, customer returns, own use. Undo a mistake in one click.
+* **Product chart**: a 90-day stock chart and the latest changes on each product page.
+* **Stock check**: compares every product with its last recorded stock on a schedule (or from a private link for a server cron job) and records changes made directly in the database or by tools that skip WooCommerce.
+* **Restocked products shortcode**: show products that came back in stock on any page with `[alg_wc_stock_snapshot_restocked days="7"]`.
+* **AI on WPFactory AI credits**: ask a question about your stock in your own words, or let AI explain one product's history and suggest how many to reorder. Every site gets free monthly credits.
+* **Privacy and storage**: keep history forever or for a set time, personal data export and erase, and remove all data on delete when you choose.
+* Shop managers can use every screen. Works with HPOS.
 
-### &#127942; Premium Version ###
+### Pro ###
 
-[Stock History & Reports Manager for WooCommerce Pro](https://wpfactory.com/item/stock-snapshot-for-woocommerce/) plugin version allows you to get stock snapshot **emails**.
+[Stock History & Reports Manager for WooCommerce Pro](https://wpfactory.com/item/stock-snapshot-for-woocommerce/) adds:
 
-### &#128472; Feedback ###
+* **Reorder planner**: what to order and when, from your delivery time and how long the order should last. Days out of stock do not lower the sales pace. Download as CSV.
+* **Reports**: stock value at the end of each month, stock lost without a sale by reason (damaged, lost, corrections, outside changes) with its value, and changes worth a look.
+* **Emails**: an email after each stock check with what changed and what needs attention, and daily or weekly report emails (summary, all changes, restocked).
+* **Read-only REST API** for stock history, stock on a date and low stock.
+
+### Feedback ###
 
 * We are open to your suggestions and feedback.
-* Thank you for using or trying out one of our plugins!
 * [Visit plugin site](https://wpfactory.com/item/stock-snapshot-for-woocommerce/).
 
-### &#8505; More ###
+== External services ==
 
-* The plugin is **"High-Performance Order Storage (HPOS)"** compatible.
+This plugin can use WPFactory AI (https://ai.wpfactory.com), a service by WPFactory, for its AI features, paid with WPFactory credits. Nothing is sent until a site administrator connects the site on the AI Credits screen with an email address and a 6-digit code sent to it. When connecting, the site address and that email address are sent. After that, the text of each AI request the plugin makes is sent when a user starts it; WPFactory AI passes it to Anthropic, its AI provider, to produce the answer. WPFactory AI keeps only numbers about each request (tokens, credits, time), never its content. Terms: https://wpfactory.com/terms-conditions/#wpfactory-ai Privacy: https://wpfactory.com/privacy-policy/#wpfactory-ai
+
+For this plugin, an AI request contains your question and stock numbers: product names, SKUs, units sold, added and removed, and dates. It never contains customer names, emails or addresses.
 
 == Installation ==
 
-1. Upload the entire plugin folder to the `/wp-content/plugins/` directory.
+1. Upload the entire plugin folder to the `/wp-content/plugins/` directory, or install it from "Plugins > Add New".
 2. Activate the plugin through the "Plugins" menu in WordPress.
-3. Start by visiting plugin settings at "WPFactory > Stock Snapshot".
+3. Open "WPFactory > Stock History". Recording starts at once; history from version 2 is copied in the background.
+
+== Frequently Asked Questions ==
+
+= Does it record sales and refunds? =
+
+Yes. Each order, cancelled order, refund and edited order is recorded with its order number.
+
+= I updated from version 2. Where is my history? =
+
+It is copied into the new history the first time an admin opens WordPress after the update, in the background on large stores. Your old copy stays until you remove it on the Tools tab. The screens moved from WooCommerce settings to "WPFactory > Stock History"; old links still work.
+
+= Will it slow down my store? =
+
+No. Only real changes are stored, in a table of its own, and full checks run in small batches in the background.
+
+= Can I see the stock I had on a past date? =
+
+Yes, on the "Stock on dates" tab, for any date since the history started.
+
+= Does AI cost money? =
+
+Every connected site gets free monthly credits. You can buy more on the AI Credits screen. Nothing is sent until you connect.
+
+== Screenshots ==
+
+1. Overview: units sold and added, out of stock, a 30-day chart, latest changes, running out soon.
+2. History: every change with its reason, filters and CSV.
+3. Stock on dates: stock at the end of up to four dates.
+4. Low stock: out of stock since when, and days of stock left.
+5. Adjust stock with a reason, with Undo.
+6. Settings.
 
 == Changelog ==
+
+= 3.0.0 - 16/12/2026 =
+* New - One "Stock History" page under WPFactory: Overview, History, Stock on dates, Low stock, Adjust stock, Settings and Tools. Old WooCommerce settings links open the new tabs.
+* New - Every change records its reason: order, cancelled order, refund, edited order, product edit, quick or bulk edit, import, app or API, stock check, change outside WooCommerce.
+* New - Stock on dates, with CSV.
+* New - Low stock: out of stock since when, low stock amount, days of stock left.
+* New - Adjust stock with a reason and a note, with Undo.
+* New - Product page: 90-day stock chart and the latest changes.
+* New - AI on WPFactory AI credits: ask about your stock, explain one product.
+* New - Keep history for a set time; personal data export and erase; optional removal of all data on delete.
+* New - Shop managers can use every screen.
+* New - Pro: reorder planner, stock value and losses reports, changes worth a look, read-only REST API.
+* Improved - History is stored in its own table, only when stock changes, so large stores no longer run out of memory on reports.
+* Improved - Two changes in the same second are both kept.
+* Improved - Stock checks run in small background batches; the check link needs a key of 8 or more characters.
+* Improved - Restocked shortcode caches are small and not loaded on every page.
+* Improved - Pro: emails list changes since the last check and what needs attention instead of every product; report emails are set up in a table.
+* Fix - Sales are recorded as orders, not as product updates by a guest.
+* Fix - CSV values that start with =, +, - or @ are escaped.
+* Fix - Report data is only available to staff.
+* Dev - History from version 2 is copied into the new table in the background; the old copy stays until removed.
+* Dev - All 2.x option keys, hooks and shortcode attributes are kept.
+* Dev - WPFactory AI library 1.8.0 added.
+* Dev - WPFactory Cross-Selling - Library updated (to v1.2.4).
+* Tested up to: 7.2.
 
 = 2.3.1 - 18/11/2026 =
 * Fix - Export CSV - "Order ID" and "User" columns added.

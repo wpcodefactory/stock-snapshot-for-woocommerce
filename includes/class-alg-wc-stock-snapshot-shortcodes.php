@@ -1,8 +1,8 @@
 <?php
 /**
- * Stock Snapshot for WooCommerce - Pro - Shortcodes Class
+ * Stock Snapshot for WooCommerce - Shortcodes Class
  *
- * @version 2.3.0
+ * @version 3.0.0
  * @since   1.2.0
  *
  * @author WPFactory
@@ -17,7 +17,7 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Shortcodes' ) ) :
 	/**
 	 * Alg_WC_Stock_Snapshot_Shortcodes class.
 	 *
-	 * @version 2.3.0
+	 * @version 3.0.0
 	 * @since   1.2.0
 	 */
 	class Alg_WC_Stock_Snapshot_Shortcodes {
@@ -25,42 +25,59 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Shortcodes' ) ) :
 		/**
 		 * Constructor.
 		 *
-		 * @version 2.1.0
+		 * @version 3.0.0
 		 * @since   1.2.0
 		 */
 		public function __construct() {
-			add_shortcode(
-				'alg_wc_stock_snapshot_restocked',
-				array( $this, 'stock_snapshot_restocked_shortcode' )
-			);
+			add_shortcode( 'alg_wc_stock_snapshot_restocked', array( $this, 'stock_snapshot_restocked_shortcode' ) );
+			add_action( 'alg_wc_stock_snapshot_logged', array( $this, 'clear_cache' ) );
 		}
 
 		/**
-		 * Stock snapshot restocked shortcode.
+		 * Cache group version (bumped when the log changes, so cached lists expire at once).
 		 *
-		 * @version 2.3.0
+		 * @version 3.0.0
+		 * @since   3.0.0
+		 *
+		 * @return string
+		 */
+		protected function cache_version() {
+			$v = get_option( 'alg_wc_stock_snapshot_restocked_ver', '' );
+			if ( '' === $v ) {
+				$v = (string) time();
+				update_option( 'alg_wc_stock_snapshot_restocked_ver', $v, false );
+			}
+			return $v;
+		}
+
+		/**
+		 * The log changed: cached lists are stale. Writes at most once a minute.
+		 *
+		 * @version 3.0.0
+		 * @since   3.0.0
+		 */
+		public function clear_cache() {
+			$v = (int) get_option( 'alg_wc_stock_snapshot_restocked_ver', 0 );
+			if ( time() - $v >= MINUTE_IN_SECONDS ) {
+				update_option( 'alg_wc_stock_snapshot_restocked_ver', (string) time(), false );
+			}
+		}
+
+		/**
+		 * Restocked products shortcode.
+		 *
+		 * Attributes (2.x): min_stock_diff, columns, paginate, new_stock, total_snapshots, orderby, order, not_found_msg.
+		 * New in 3.0.0: days (restocked in the last N days; replaces total_snapshots when set), limit.
+		 * Since 3.0.0 only changes are stored, so total_snapshots counts the last N stock changes of each product.
+		 *
+		 * @version 3.0.0
 		 * @since   1.1.0
 		 *
 		 * @param array $atts Shortcode attributes.
 		 *
-		 * @return string Shortcode output.
-		 *
-		 * @see https://github.com/woocommerce/woocommerce/wiki/wc_get_products-and-WC_Product_Query
-		 * @see https://docs.woocommerce.com/document/woocommerce-shortcodes/
-		 *
-		 * @todo (dev) `new_stock`: Rethink.
-		 * @todo (dev) `wc_get_products`: Variations.
-		 * @todo (dev) `$check_stock`: Make `null` optional? (i.e., `$check_stock = ( isset( $stock[ $check_num ] ) ? $stock[ $check_num ] : 0 )`).
-		 * @todo (dev) `paginate`: "Sort by ..." dropdown may not match `orderby` and `order` atts.
-		 * @todo (dev) `pwb-brand-filter`: List only brands that are really on the page, otherwise the "Max number of brands" widget option must be set to max/all.
-		 * @todo (dev) "Filter by price" widget compatibility.
-		 * @todo (dev) `$query_args`: Non-empty `_alg_wc_stock_snapshot` meta.
-		 * @todo (dev) `$query_args`: `stock_quantity > 0`.
-		 * @todo (feature) More `ordering` options, e.g., by most restock diff.
-		 * @todo (feature) Customizable period by *date* (i.e., instead of `total_snapshots`).
+		 * @return string
 		 */
 		public function stock_snapshot_restocked_shortcode( $atts ) {
-			// Atts.
 			$atts = shortcode_atts(
 				array(
 					'min_stock_diff'  => 1,
@@ -68,6 +85,8 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Shortcodes' ) ) :
 					'paginate'        => 'no',
 					'new_stock'       => 'no',
 					'total_snapshots' => 1,
+					'days'            => 0,
+					'limit'           => -1,
 					'orderby'         => 'name',
 					'order'           => 'ASC',
 					'not_found_msg'   => '<p>' . __( 'No restocked products found.', 'stock-snapshot-for-woocommerce' ) . '</p>',
@@ -75,137 +94,250 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Shortcodes' ) ) :
 				$atts,
 				'alg_wc_stock_snapshot_restocked'
 			);
-			if ( isset( $_REQUEST['pwb-brand-filter'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-				$atts['pwb-brand-filter'] = sanitize_text_field( wp_unslash( $_REQUEST['pwb-brand-filter'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+
+			$ids = $this->get_ids( $atts );
+
+			// Perfect Brands filter from the shop URL: only applied to the cached list, never part of the cache key.
+			if ( $ids && isset( $_REQUEST['pwb-brand-filter'] ) && taxonomy_exists( 'pwb-brand' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- public shop filter, read only.
+				$slugs = array_filter( array_map( 'sanitize_title', explode( ',', sanitize_text_field( wp_unslash( $_REQUEST['pwb-brand-filter'] ) ) ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- public shop filter, read only.
+				if ( $slugs ) {
+					$in  = get_objects_in_term(
+						array_map(
+							function ( $slug ) {
+								$term = get_term_by( 'slug', $slug, 'pwb-brand' );
+								return $term ? (int) $term->term_id : 0;
+							},
+							array_slice( $slugs, 0, 20 )
+						),
+						'pwb-brand'
+					);
+					$ids = is_wp_error( $in ) ? array() : array_values( array_intersect( $ids, array_map( 'intval', $in ) ) );
+				}
 			}
 
-			// Get products.
-			$transient_params = base64_encode( http_build_query( $atts, '', ',' ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
-			$transient        = get_transient( 'alg_wc_stock_snapshot_restocked' );
-			if (
-				false === $transient ||
-				! isset( $transient[ $transient_params ] )
-			) {
-				// Product query args.
-				$query_args = array(
-					'limit'        => -1,
-					'return'       => 'ids',
-					'orderby'      => ( 'last_restocked' === $atts['orderby'] ? 'name' : $atts['orderby'] ),
-					'order'        => ( 'last_restocked' === $atts['orderby'] ? 'ASC' : $atts['order'] ),
-					'stock_status' => 'instock',
-				);
-				if ( isset( $atts['pwb-brand-filter'] ) ) {
-					$query_args['tax_query'] = array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
-					array(
-						'taxonomy' => 'pwb-brand',
-						'field'    => 'slug',
-						'terms'    => explode( ',', $atts['pwb-brand-filter'] ),
-					),
-					);
-				}
-
-				// Products loop.
-				$products = array();
-				foreach ( wc_get_products( $query_args ) as $i => $product_id ) {
-					$stock_snapshot = get_post_meta( $product_id, '_alg_wc_stock_snapshot', true );
-					if ( ! empty( $stock_snapshot ) ) {
-						$count = count( $stock_snapshot );
-						$time  = array_keys( $stock_snapshot );
-						$stock = array_values( $stock_snapshot );
-						if ( 1 === $count ) {
-							$_stock = (
-								is_array( $stock[0] ) ?
-								$stock[0]['stock'] :
-								$stock[0]
-							);
-							if (
-								'yes' === $atts['new_stock'] &&
-								$_stock > 0
-							) {
-								$products[] = array(
-									'product_id' => $product_id,
-									'time'       => $time[0],
-								);
-							}
-						} else {
-							$i      = 1;
-							$latest = $count - 1;
-							while ( $i <= $atts['total_snapshots'] && $i < $count ) {
-								$check_num    = $count - ( $i + 1 );
-								$check_stock  = (
-									isset( $stock[ $check_num ] ) ?
-									(
-										is_array( $stock[ $check_num ] ) ?
-										$stock[ $check_num ]['stock'] :
-										$stock[ $check_num ]
-									) :
-									0
-								);
-								$stock_latest = (
-									is_array( $stock[ $latest ] ) ?
-									$stock[ $latest ]['stock'] :
-									$stock[ $latest ]
-								);
-								if ( ( $stock_latest - $check_stock ) >= $atts['min_stock_diff'] ) {
-									$products[] = array(
-										'product_id' => $product_id,
-										'time'       => $time[ $check_num + 1 ],
-									);
-									break;
-								}
-								++$i;
-							}
-						}
-					}
-				}
-
-				// Custom sorting.
-				if ( 'last_restocked' === $atts['orderby'] ) {
-					usort(
-						$products,
-						array(
-							$this,
-							(
-								'ASC' === $atts['order'] ?
-								'sort_last_restocked_asc' :
-								'sort_last_restocked_desc'
-							),
-						)
-					);
-				}
-
-				// Final product ids array.
-				$products = wp_list_pluck( $products, 'product_id' );
-
-				// Set transient.
-				if ( false === $transient ) {
-					$transient = array();
-				}
-				$transient[ $transient_params ] = $products;
-				set_transient( 'alg_wc_stock_snapshot_restocked', $transient, 0 );
-			} else {
-				// From transient.
-				$products = $transient[ $transient_params ];
+			if ( (int) $atts['limit'] > 0 ) {
+				$ids = array_slice( $ids, 0, (int) $atts['limit'] );
 			}
 
-			// Results.
-			if ( ! empty( $products ) ) {
-				return do_shortcode(
-					'[products' .
-						' ids="' . implode( ',', array_map( 'absint', $products ) ) . '"' .
-						' limit="-1"' .
-						' columns="' . absint( $atts['columns'] ) . '"' .
-						' orderby="post__in"' .
-						' paginate="' . ( wc_string_to_bool( $atts['paginate'] ) ? 'true' : 'false' ) . '"' .
-					']'
-				);
-			} else {
+			if ( empty( $ids ) ) {
 				return wp_kses_post( $atts['not_found_msg'] );
 			}
+
+			return do_shortcode(
+				'[products' .
+					' ids="' . implode( ',', array_map( 'absint', $ids ) ) . '"' .
+					' limit="-1"' .
+					' columns="' . absint( $atts['columns'] ) . '"' .
+					' orderby="post__in"' .
+					' paginate="' . ( wc_string_to_bool( $atts['paginate'] ) ? 'true' : 'false' ) . '"' .
+				']'
+			);
 		}
 
 		/**
-		 * Sort last restocked ascending.
+		 * Product ids for the attributes (cached for an hour, not autoloaded, keyed only by shortcode attributes).
+		 *
+		 * @version 3.0.0
+		 * @since   3.0.0
+		 *
+		 * @param array $atts Attributes.
+		 *
+		 * @return int[]
+		 */
+		public function get_ids( $atts ) {
+			$key_atts = array(
+				'min'   => (float) $atts['min_stock_diff'],
+				'new'   => wc_string_to_bool( $atts['new_stock'] ),
+				'total' => max( 1, (int) $atts['total_snapshots'] ),
+				'days'  => max( 0, (int) $atts['days'] ),
+				'by'    => sanitize_key( $atts['orderby'] ),
+				'ord'   => ( 'DESC' === strtoupper( $atts['order'] ) ? 'DESC' : 'ASC' ),
+			);
+			$key      = 'alg_wc_stock_snapshot_rs_' . md5( wp_json_encode( $key_atts ) . $this->cache_version() );
+			$ids      = get_transient( $key );
+			if ( is_array( $ids ) ) {
+				return $ids;
+			}
+			$ids = $this->compute( $key_atts );
+			set_transient( $key, $ids, HOUR_IN_SECONDS ); // With an expiry, so not autoloaded.
+			return $ids;
+		}
+
+		/**
+		 * Compute the list.
+		 *
+		 * @version 3.0.0
+		 * @since   3.0.0
+		 *
+		 * @param array $a Normalized attributes.
+		 *
+		 * @return int[]
+		 */
+		protected function compute( $a ) {
+			global $wpdb;
+			$table = $wpdb->alg_wc_stock_log;
+
+			// Candidates: products (not variations) in stock now that have history.
+			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table and WooCommerce lookup table; result cached by the caller.
+			$candidates = $wpdb->get_col(
+				"SELECT DISTINCT l.product_id FROM {$table} l
+				JOIN {$wpdb->prefix}wc_product_meta_lookup m ON m.product_id = l.product_id AND m.stock_status = 'instock'
+				JOIN {$wpdb->posts} p ON p.ID = l.product_id AND p.post_type = 'product' AND p.post_status = 'publish'"
+			);
+			$found = array();
+			foreach ( array_map( 'intval', $candidates ) as $pid ) {
+				if ( $a['days'] ) {
+					$since  = gmdate( 'Y-m-d H:i:s', time() - $a['days'] * DAY_IN_SECONDS );
+					$start  = $this->log_stock_at( $pid, $since );
+					$latest = $this->log_rows( $pid, 1 );
+					if ( ! $latest ) {
+						continue;
+					}
+					$now = (float) $latest[0]['stock_after'];
+					if ( false === $start ) {
+						if ( $a['new'] && $now > 0 && $latest[0]['created_gmt'] >= $since ) {
+							$found[ $pid ] = $latest[0]['created_gmt'];
+						}
+						continue;
+					}
+					if ( $now - (float) $start >= $a['min'] ) {
+						$found[ $pid ] = $this->last_rise_time( $pid, $since );
+					}
+					continue;
+				}
+
+				// 2.x rule on the last N+1 rows: latest stock minus an earlier one reaches the minimum.
+				$rows  = array_reverse( $this->log_rows( $pid, $a['total'] + 1 ) );
+				$count = count( $rows );
+				if ( 1 === $count ) {
+					if ( $a['new'] && (float) $rows[0]['stock_after'] > 0 && $this->is_only_row( $pid ) ) {
+						$found[ $pid ] = $rows[0]['created_gmt'];
+					}
+					continue;
+				}
+				$latest = (float) $rows[ $count - 1 ]['stock_after'];
+				for ( $i = 1; $i <= $a['total'] && $i < $count; $i++ ) {
+					$check = $count - ( $i + 1 );
+					if ( $latest - (float) $rows[ $check ]['stock_after'] >= $a['min'] ) {
+						$found[ $pid ] = $rows[ $check + 1 ]['created_gmt'];
+						break;
+					}
+				}
+			}
+			// phpcs:enable
+
+			if ( ! $found ) {
+				return array();
+			}
+
+			if ( 'last_restocked' === $a['by'] ) {
+				if ( 'ASC' === $a['ord'] ) {
+					asort( $found );
+				} else {
+					arsort( $found );
+				}
+				return array_map( 'intval', array_keys( $found ) );
+			}
+
+			// Same ordering as 2.x (wc_get_products orderby/order on the found ids).
+			return array_map(
+				'intval',
+				wc_get_products(
+					array(
+						'include' => array_keys( $found ),
+						'limit'   => -1,
+						'return'  => 'ids',
+						'orderby' => $a['by'],
+						'order'   => $a['ord'],
+					)
+				)
+			);
+		}
+
+		/**
+		 * Last rows of a product, newest first.
+		 *
+		 * @version 3.0.0
+		 * @since   3.0.0
+		 *
+		 * @param int $pid   Product.
+		 * @param int $limit Rows.
+		 *
+		 * @return array
+		 */
+		protected function log_rows( $pid, $limit ) {
+			global $wpdb;
+			$table = $wpdb->alg_wc_stock_log;
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
+			return $wpdb->get_results( $wpdb->prepare( "SELECT stock_after, created_gmt FROM {$table} WHERE product_id = %d ORDER BY created_gmt DESC, id DESC LIMIT %d", $pid, $limit ), ARRAY_A );
+		}
+
+		/**
+		 * Is the product's history a single row?
+		 *
+		 * @version 3.0.0
+		 * @since   3.0.0
+		 *
+		 * @param int $pid Product.
+		 *
+		 * @return bool
+		 */
+		protected function is_only_row( $pid ) {
+			global $wpdb;
+			$table = $wpdb->alg_wc_stock_log;
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
+			$rows = $wpdb->get_results( $wpdb->prepare( "SELECT created_gmt, context FROM {$table} WHERE product_id = %d ORDER BY created_gmt DESC, id DESC LIMIT 2", $pid ), ARRAY_A );
+			if ( 1 !== count( $rows ) ) {
+				return false;
+			}
+			// Imported from 2.x: new only when 2.x had a single snapshot (unchanged snapshots are not stored any more).
+			if ( 0 === strpos( $rows[0]['context'], 'v2:#' ) ) {
+				return ( 0 === strpos( $rows[0]['context'], 'v2:#1 ' ) );
+			}
+			// Recorded by 3.x: new until the next stock check (2.x: until the next snapshot).
+			$last = get_option( 'alg_wc_stock_snapshot_last_check', array() );
+			return ( empty( $last['time'] ) || strtotime( $rows[0]['created_gmt'] . ' UTC' ) >= (int) $last['time'] - HOUR_IN_SECONDS );
+		}
+
+		/**
+		 * Stock at a moment from the log (false when unknown).
+		 *
+		 * @version 3.0.0
+		 * @since   3.0.0
+		 *
+		 * @param int    $pid Product.
+		 * @param string $gmt GMT date.
+		 *
+		 * @return float|false
+		 */
+		protected function log_stock_at( $pid, $gmt ) {
+			global $wpdb;
+			$table = $wpdb->alg_wc_stock_log;
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
+			$v = $wpdb->get_var( $wpdb->prepare( "SELECT COALESCE(stock_after, 0) FROM {$table} WHERE product_id = %d AND created_gmt < %s ORDER BY created_gmt DESC, id DESC LIMIT 1", $pid, $gmt ) );
+			return ( null === $v ) ? false : (float) $v;
+		}
+
+		/**
+		 * Time of the last rise since a date.
+		 *
+		 * @version 3.0.0
+		 * @since   3.0.0
+		 *
+		 * @param int    $pid   Product.
+		 * @param string $since GMT date.
+		 *
+		 * @return string
+		 */
+		protected function last_rise_time( $pid, $since ) {
+			global $wpdb;
+			$table = $wpdb->alg_wc_stock_log;
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
+			return (string) $wpdb->get_var( $wpdb->prepare( "SELECT MAX(created_gmt) FROM {$table} WHERE product_id = %d AND created_gmt >= %s AND change_qty > 0", $pid, $since ) );
+		}
+
+		/**
+		 * Sort last restocked ascending (2.x public method).
 		 *
 		 * @version 2.3.0
 		 * @since   1.1.3
@@ -220,7 +352,7 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Shortcodes' ) ) :
 		}
 
 		/**
-		 * Sort last restocked descending.
+		 * Sort last restocked descending (2.x public method).
 		 *
 		 * @version 2.3.0
 		 * @since   1.1.3

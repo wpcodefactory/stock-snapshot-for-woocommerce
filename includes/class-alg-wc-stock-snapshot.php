@@ -85,10 +85,8 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot' ) ) :
 				return;
 			}
 
-			// Load libs.
-			if ( is_admin() ) {
-				require_once plugin_dir_path( ALG_WC_STOCK_SNAPSHOT_FILE ) . 'vendor/autoload.php';
-			}
+			// Load libs (on every request: the AI library answers the AI server's public site check over REST).
+			require_once plugin_dir_path( ALG_WC_STOCK_SNAPSHOT_FILE ) . 'vendor/autoload.php';
 
 			// Declare compatibility with custom order tables for WooCommerce.
 			add_action( 'before_woocommerce_init', array( $this, 'wc_declare_compatibility' ) );
@@ -159,12 +157,6 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot' ) ) :
 			// "Recommendations" page.
 			add_action( 'init', array( $this, 'add_cross_selling_library' ) );
 
-			// WC Settings tab as WPFactory submenu item.
-			add_action( 'init', array( $this, 'move_wc_settings_tab_to_wpfactory_menu' ) );
-
-			// Settings.
-			add_filter( 'woocommerce_get_settings_pages', array( $this, 'add_woocommerce_settings_tab' ) );
-
 			// Version update.
 			if ( get_option( 'alg_wc_stock_snapshot_version', '' ) !== $this->version ) {
 				add_action( 'admin_init', array( $this, 'version_updated' ) );
@@ -184,13 +176,13 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot' ) ) :
 		public function action_links( $links ) {
 			$custom_links = array();
 
-			$custom_links[] = '<a href="' . admin_url( 'admin.php?page=wc-settings&tab=alg_wc_stock_snapshot' ) . '">' .
-				__( 'Settings', 'stock-snapshot-for-woocommerce' ) .
+			$custom_links[] = '<a href="' . esc_url( admin_url( 'admin.php?page=alg-wc-stock-history' ) ) . '">' .
+				esc_html__( 'Open', 'stock-snapshot-for-woocommerce' ) .
 			'</a>';
 
 			if ( 'stock-snapshot-for-woocommerce.php' === basename( ALG_WC_STOCK_SNAPSHOT_FILE ) ) {
-				$custom_links[] = '<a target="_blank" style="font-weight: bold; color: green;" href="https://wpfactory.com/item/stock-snapshot-for-woocommerce/">' .
-					__( 'Go Pro', 'stock-snapshot-for-woocommerce' ) .
+				$custom_links[] = '<a target="_blank" style="font-weight: bold;" href="https://wpfactory.com/item/stock-snapshot-for-woocommerce/">' .
+					esc_html__( 'Go Pro', 'stock-snapshot-for-woocommerce' ) .
 				'</a>';
 			}
 
@@ -214,61 +206,23 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot' ) ) :
 		}
 
 		/**
-		 * Move WC settings tab to WPFactory menu.
-		 *
-		 * @version 2.2.0
-		 * @since   2.0.0
-		 */
-		public function move_wc_settings_tab_to_wpfactory_menu() {
-			if ( ! class_exists( '\WPFactory\WPFactory_Admin_Menu\WPFactory_Admin_Menu' ) ) {
-				return;
-			}
-
-			$wpfactory_admin_menu = \WPFactory\WPFactory_Admin_Menu\WPFactory_Admin_Menu::get_instance();
-
-			if ( ! method_exists( $wpfactory_admin_menu, 'move_wc_settings_tab_to_wpfactory_menu' ) ) {
-				return;
-			}
-
-			$wpfactory_admin_menu->move_wc_settings_tab_to_wpfactory_menu(
-				array(
-					'wc_settings_tab_id' => 'alg_wc_stock_snapshot',
-					'menu_title'         => __( 'Stock Snapshot', 'stock-snapshot-for-woocommerce' ),
-					'page_title'         => __( 'Stock History & Reports Manager for WooCommerce', 'stock-snapshot-for-woocommerce' ),
-					'plugin_icon'        => array(
-						'get_url_method'    => 'wporg_plugins_api',
-						'wporg_plugin_slug' => 'stock-snapshot-for-woocommerce',
-					),
-				)
-			);
-		}
-
-		/**
-		 * Add WooCommerce settings tab.
-		 *
-		 * @version 2.0.0
-		 * @since   1.0.0
-		 *
-		 * @param array $settings WooCommerce settings array.
-		 *
-		 * @return array Modified WooCommerce settings array.
-		 */
-		public function add_woocommerce_settings_tab( $settings ) {
-			$settings[] = require_once plugin_dir_path( __FILE__ ) . 'settings/class-alg-wc-stock-snapshot-settings.php';
-			return $settings;
-		}
-
-		/**
 		 * Version updated.
 		 *
 		 * @version 2.3.1
 		 * @since   1.0.0
 		 *
-		 * @todo (dev) Delete transients?
 		 */
 		public function version_updated() {
+			$previous = (string) get_option( 'alg_wc_stock_snapshot_version', '' );
+
 			if ( false === get_option( 'alg_wc_stock_snapshot_url_secret', false ) ) {
 				update_option( 'alg_wc_stock_snapshot_url_secret', wp_generate_password( 32, false ) );
+			}
+
+			// Coming from 2.x: show where the screens moved (once per user), drop the autoloaded 2.x caches.
+			if ( '' !== $previous && version_compare( $previous, '3.0.0', '<' ) ) {
+				update_option( 'alg_wc_stock_snapshot_upgraded_from_2', $previous, false );
+				$this->core->delete_transients();
 			}
 
 			update_option( 'alg_wc_stock_snapshot_version', $this->version );
