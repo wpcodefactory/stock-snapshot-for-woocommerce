@@ -791,6 +791,7 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Screens' ) ) :
 			echo '</div>';
 			if ( ! $data['rows'] ) {
 				echo '<p class="wpf-shr-empty">' . esc_html__( 'No products with stock history match.', 'stock-snapshot-for-woocommerce' ) . '</p></section>';
+				$this->pro_card( 'reports' );
 				return;
 			}
 			echo '<div class="wpf-shr-table-wrap"><table class="wpf-shr-table"><thead><tr><th>' . esc_html__( 'Product', 'stock-snapshot-for-woocommerce' ) . '</th>';
@@ -818,6 +819,7 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Screens' ) ) :
 			$this->pages( $data['total'], 50, $page );
 			echo '<p class="wpf-shr-foot-note">' . esc_html__( 'A dash means the product had no recorded stock yet on that date.', 'stock-snapshot-for-woocommerce' ) . '</p>';
 			echo '</section>';
+			$this->pro_card( 'reports' );
 		}
 
 		/*
@@ -874,6 +876,7 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Screens' ) ) :
 			$rows = ( 'low' === $list ) ? $low : ( 'running' === $list ? $running : $out );
 			if ( ! $rows ) {
 				echo '<p class="wpf-shr-empty">' . esc_html( 'running' === $list ? __( 'No sales recorded in this period yet.', 'stock-snapshot-for-woocommerce' ) : __( 'Nothing here. Well stocked!', 'stock-snapshot-for-woocommerce' ) ) . '</p></section>';
+				$this->pro_card( 'reorder' );
 				return;
 			}
 			$page  = max( 1, absint( self::req( 'paged', 1 ) ) );
@@ -904,6 +907,7 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Screens' ) ) :
 			$this->pages( $total, 50, $page );
 			do_action( 'alg_wc_stock_snapshot_low_after', $list, $this );
 			echo '</section>';
+			$this->pro_card( 'reorder' );
 		}
 
 		/*
@@ -1011,6 +1015,104 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Screens' ) ) :
 			return $html . '</select>';
 		}
 
+		/*
+		 * Pro previews.
+		 */
+
+		/**
+		 * Show Pro previews: only in the free edition, and only when nothing (like Pro) turns them off.
+		 *
+		 * Pro returns an empty value on the `alg_wc_stock_snapshot_settings` filter.
+		 *
+		 * @version 3.0.1
+		 * @since   3.0.1
+		 *
+		 * @return bool
+		 */
+		public static function show_pro_previews() {
+			return (
+				'stock-snapshot-for-woocommerce.php' === basename( ALG_WC_STOCK_SNAPSHOT_FILE ) &&
+				(bool) apply_filters( 'alg_wc_stock_snapshot_settings', true )
+			);
+		}
+
+		/**
+		 * "You will need Pro" note.
+		 *
+		 * @version 3.0.1
+		 * @since   3.0.1
+		 *
+		 * @return string
+		 */
+		public static function pro_note() {
+			return '<span class="wpf-shr-pro-note">' . sprintf(
+				/* translators: %s: Pro plugin name with a link. */
+				esc_html__( 'You will need %s.', 'stock-snapshot-for-woocommerce' ),
+				'<a target="_blank" rel="noopener" href="https://wpfactory.com/item/stock-snapshot-for-woocommerce/">' . esc_html__( 'Stock History & Reports Manager for WooCommerce Pro', 'stock-snapshot-for-woocommerce' ) . '</a>'
+			) . '</span>';
+		}
+
+		/**
+		 * Pro preview row: a disabled control with no name (nothing is saved) and the Pro note.
+		 *
+		 * @version 3.0.1
+		 * @since   3.0.1
+		 *
+		 * @param string $type  Control: switch, number or button.
+		 * @param string $title Title.
+		 * @param string $help  Help.
+		 * @param string $value Number value or button text.
+		 */
+		public function pro_field( $type, $title, $help, $value = '' ) {
+			if ( ! self::show_pro_previews() ) {
+				return;
+			}
+			if ( 'switch' === $type ) {
+				$control = '<label class="wpf-shr-switch"><input type="checkbox" disabled aria-label="' . esc_attr( $title ) . '"><span class="track"></span><span class="state">' . esc_html__( 'Off', 'stock-snapshot-for-woocommerce' ) . '</span></label>';
+			} elseif ( 'number' === $type ) {
+				$control = '<input type="number" value="' . esc_attr( $value ) . '" disabled aria-label="' . esc_attr( $title ) . '">';
+			} else {
+				$control = '<button type="button" class="wpf-shr-btn secondary" disabled>' . esc_html( $value ) . '</button>';
+			}
+			echo '<div class="wpf-shr-row wpf-shr-pro"><div class="wpf-shr-label">' . esc_html( $title ) . '<span>' . esc_html( $help ) . '</span>' . self::pro_note() . '</div><div class="wpf-shr-control">' . $control . '</div></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts above.
+		}
+
+		/**
+		 * Pro preview card.
+		 *
+		 * @version 3.0.1
+		 * @since   3.0.1
+		 *
+		 * @param string $which emails, reorder or reports.
+		 */
+		public function pro_card( $which ) {
+			if ( ! self::show_pro_previews() ) {
+				return;
+			}
+			$titles = array(
+				'emails'  => __( 'Emails', 'stock-snapshot-for-woocommerce' ),
+				'reorder' => __( 'Reorder planner', 'stock-snapshot-for-woocommerce' ),
+				'reports' => __( 'More reports', 'stock-snapshot-for-woocommerce' ),
+			);
+			if ( ! isset( $titles[ $which ] ) ) {
+				return;
+			}
+			echo '<section class="wpf-shr-card wpf-shr-pro-card"><div class="wpf-shr-card-head"><h2>' . esc_html( $titles[ $which ] ) . '</h2></div><div class="wpf-shr-card-body">';
+			if ( 'emails' === $which ) {
+				$this->pro_field( 'switch', __( 'Email after each stock check', 'stock-snapshot-for-woocommerce' ), __( 'What changed since the previous check, and what is out of stock or running low.', 'stock-snapshot-for-woocommerce' ) );
+				$this->pro_field( 'switch', __( 'Report emails', 'stock-snapshot-for-woocommerce' ), __( 'Daily or weekly reports: sales, deliveries, best sellers, out of stock and running out.', 'stock-snapshot-for-woocommerce' ) );
+			} elseif ( 'reorder' === $which ) {
+				$this->pro_field( 'number', __( 'Delivery takes (days)', 'stock-snapshot-for-woocommerce' ), __( 'See what to order and by when, from your sales pace, with days out of stock left out.', 'stock-snapshot-for-woocommerce' ), '14' );
+				$this->pro_field( 'number', __( 'Order should last (days)', 'stock-snapshot-for-woocommerce' ), __( 'How many to order so the delivery lasts this long.', 'stock-snapshot-for-woocommerce' ), '30' );
+				$this->pro_field( 'button', __( 'Order list', 'stock-snapshot-for-woocommerce' ), __( 'Download the order list as a CSV file for your supplier.', 'stock-snapshot-for-woocommerce' ), __( 'Download CSV', 'stock-snapshot-for-woocommerce' ) );
+			} else {
+				$this->pro_field( 'button', __( 'Stock value, end of each month', 'stock-snapshot-for-woocommerce' ), __( 'Units and value of your stock at the end of each month.', 'stock-snapshot-for-woocommerce' ), __( 'Open', 'stock-snapshot-for-woocommerce' ) );
+				$this->pro_field( 'button', __( 'Stock lost without a sale', 'stock-snapshot-for-woocommerce' ), __( 'Units and value removed by losses, damage and count corrections.', 'stock-snapshot-for-woocommerce' ), __( 'Open', 'stock-snapshot-for-woocommerce' ) );
+				$this->pro_field( 'button', __( 'Changes worth a look', 'stock-snapshot-for-woocommerce' ), __( 'Unusual stock changes, also shown on the Overview.', 'stock-snapshot-for-woocommerce' ), __( 'Open', 'stock-snapshot-for-woocommerce' ) );
+			}
+			echo '</div></section>';
+		}
+
 		/**
 		 * Settings screen.
 		 *
@@ -1070,6 +1172,9 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Screens' ) ) :
 
 			do_action( 'alg_wc_stock_snapshot_settings_after', $this );
 			echo '</form>';
+
+			// Pro preview (free only).
+			$this->pro_card( 'emails' );
 
 			// Shortcode help.
 			echo '<section class="wpf-shr-card"><div class="wpf-shr-card-head"><h2>' . esc_html__( 'Show restocked products in your shop', 'stock-snapshot-for-woocommerce' ) . '</h2></div><div class="wpf-shr-card-body">';

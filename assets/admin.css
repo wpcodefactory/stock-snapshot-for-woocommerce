@@ -243,3 +243,9 @@ body.wpf-shr-screen #wpbody-content > .update-nag { display: none; }
 .wpf-shr .wpf-shr-ai-card form { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .wpf-shr .wpf-shr-ai-card form textarea { flex: 1 1 100%; }
 .wpf-shr .wpf-shr-line text { font-size: 8px; }
+
+/* Pro previews (free only). */
+.wpf-shr .wpf-shr-pro .wpf-shr-control { opacity: .55; }
+.wpf-shr .wpf-shr-pro .wpf-shr-switch, .wpf-shr .wpf-shr-pro button[disabled] { cursor: not-allowed; }
+.wpf-shr .wpf-shr-pro .wpf-shr-label .wpf-shr-pro-note { display: block; margin-top: 4px; font-size: 12px; font-weight: 400; color: var(--ink, #171509); }
+.wpf-shr .wpf-shr-pro-note a { font-weight: 700; }
