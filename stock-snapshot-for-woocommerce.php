@@ -3,7 +3,7 @@
  * Plugin Name: Stock History & Reports Manager for WooCommerce
  * Plugin URI: https://wpfactory.com/item/stock-snapshot-for-woocommerce/
  * Description: Keep track of your products stock in WooCommerce.
- * Version: 3.0.0
+ * Version: 3.0.1
  * Author: WPFactory
  * Author URI: https://wpfactory.com
  * Requires PHP: 7.4
@@ -48,7 +48,7 @@ if ( 'stock-snapshot-for-woocommerce.php' === basename( __FILE__ ) ) {
 /**
  * Plugin version.
  */
-defined( 'ALG_WC_STOCK_SNAPSHOT_VERSION' ) || define( 'ALG_WC_STOCK_SNAPSHOT_VERSION', '3.0.0' );
+defined( 'ALG_WC_STOCK_SNAPSHOT_VERSION' ) || define( 'ALG_WC_STOCK_SNAPSHOT_VERSION', '3.0.1' );
 
 /**
  * Plugin file.

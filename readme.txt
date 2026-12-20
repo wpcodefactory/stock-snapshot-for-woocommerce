@@ -4,7 +4,7 @@ Tags: woocommerce, stock, stock history, product stock, stock snapshot
 Requires at least: 5.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.0.0
+Stable tag: 3.0.1
 License: GNU General Public License v3.0
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -85,6 +85,10 @@ Every connected site gets free monthly credits. You can buy more on the AI Credi
 6. Settings.
 
 == Changelog ==
+
+= 3.0.1 - 20/12/2026 =
+* Tweak - Admin - Free: Pro emails, the reorder planner and the extra reports show as disabled fields with a "You will need Pro" note.
+* WC tested up to: 11.3.
 
 = 3.0.0 - 16/12/2026 =
 * New - One "Stock History" page under WPFactory: Overview, History, Stock on dates, Low stock, Adjust stock, Settings and Tools. Old WooCommerce settings links open the new tabs.

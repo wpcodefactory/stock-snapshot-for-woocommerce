@@ -220,7 +220,7 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot' ) ) :
 			}
 
 			// Coming from 2.x: show where the screens moved (once per user), drop the autoloaded 2.x caches.
-			if ( '' !== $previous && version_compare( $previous, '3.0.0', '<' ) ) {
+			if ( '' !== $previous && version_compare( $previous, '3.0.1', '<' ) ) {
 				update_option( 'alg_wc_stock_snapshot_upgraded_from_2', $previous, false );
 				$this->core->delete_transients();
 			}
