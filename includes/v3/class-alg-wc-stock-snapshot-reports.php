@@ -247,6 +247,7 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Reports' ) ) :
 			$sources = "'" . implode( "','", array_map( 'esc_sql', self::RESTOCK_SOURCES ) ) . "'";
 			$var     = $with_variations ? '' : ' AND parent_id = 0';
 			$lim     = $limit ? ' LIMIT ' . (int) $limit : '';
+			$var    .= $with_variations ? Alg_WC_Stock_Snapshot_Log::no_totals_sql() : ''; // The variation is listed: not its main product too.
 			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, constant source list.
 			return $wpdb->get_results(
 				$wpdb->prepare(

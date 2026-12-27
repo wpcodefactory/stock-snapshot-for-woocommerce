@@ -277,6 +277,32 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Log' ) ) :
 		}
 
 		/**
+		 * Start a new level when the setting "Total of variable products" was changed: the last row holds the main product's
+		 * own stock and the next one its total, or the other way round. That difference is not a stock change.
+		 *
+		 * @version 3.0.2
+		 * @since   3.0.2
+		 *
+		 * @param int   $product_id Main product ID.
+		 * @param mixed $level      Stock before the next change, with the setting as it is now.
+		 * @param mixed $other      The same moment with the setting the other way.
+		 */
+		public function switch_level( $product_id, $level, $other ) {
+			$last  = $this->last_stock( $product_id );
+			$level = self::num( $level );
+			if ( false !== $last && ! self::same( $last, $level ) && self::same( $last, self::num( $other ) ) ) {
+				$this->record(
+					$product_id,
+					$level,
+					array(
+						'source' => 'start',
+						'before' => null,
+					)
+				);
+			}
+		}
+
+		/**
 		 * Context with the total mark.
 		 *
 		 * @version 3.0.2

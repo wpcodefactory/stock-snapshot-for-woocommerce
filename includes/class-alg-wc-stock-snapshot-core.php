@@ -281,6 +281,10 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Core' ) ) :
 			$stock = ( $do_count_children && $product->is_type( 'variable' ) ) ?
 				Alg_WC_Stock_Snapshot_Recorder::total_stock( $product ) :
 				( $product->get_manage_stock() ? $product->get_stock_quantity() : null );
+			if ( $product->is_type( 'variable' ) ) {
+				$own = $product->get_manage_stock() ? $product->get_stock_quantity() : null;
+				$this->log->switch_level( $product_id, $stock, $do_count_children ? $own : Alg_WC_Stock_Snapshot_Recorder::total_stock( $product ) );
+			}
 			$prev  = $this->log->last_stock( $product_id );
 			$this->log->record(
 				$product_id,

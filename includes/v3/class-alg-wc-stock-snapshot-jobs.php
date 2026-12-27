@@ -311,6 +311,10 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Jobs' ) ) :
 					$stock     = ( $is_parent && $do_total && $product->is_type( 'variable' ) ) ?
 						Alg_WC_Stock_Snapshot_Recorder::total_stock( $product ) :
 						( $item->get_manage_stock() && ( $is_parent || 'parent' !== $item->get_manage_stock() ) ? $item->get_stock_quantity() : null );
+					if ( $is_parent && $product->is_type( 'variable' ) && ! Alg_WC_Stock_Snapshot_Log::same( Alg_WC_Stock_Snapshot_Log::num( $stock ), $this->log->last_stock( $product_id ) ) ) {
+						$own = $product->get_manage_stock() ? $product->get_stock_quantity() : null;
+						$this->log->switch_level( $product_id, $stock, $do_total ? $own : Alg_WC_Stock_Snapshot_Recorder::total_stock( $product ) );
+					}
 					$prev      = $this->log->last_stock( $item->get_id() );
 					$row       = $this->log->record(
 						$item->get_id(),
@@ -724,38 +728,119 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Jobs' ) ) :
 			global $wpdb;
 			$table = $wpdb->alg_wc_stock_log;
 			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
-			$rows     = $wpdb->get_results( $wpdb->prepare( "SELECT id, created_gmt, change_qty, source, context FROM {$table} WHERE product_id = %d ORDER BY created_gmt ASC, id ASC", $product_id ), ARRAY_A );
-			$children = $wpdb->get_results( $wpdb->prepare( "SELECT created_gmt, change_qty FROM {$table} WHERE parent_id = %d AND change_qty IS NOT NULL ORDER BY created_gmt ASC, id ASC", $product_id ), ARRAY_A );
+			$rows     = $wpdb->get_results( $wpdb->prepare( "SELECT id, created_gmt, stock_before, stock_after, change_qty, source FROM {$table} WHERE product_id = %d ORDER BY created_gmt ASC, id ASC", $product_id ), ARRAY_A );
+			$children = $wpdb->get_results( $wpdb->prepare( "SELECT id, product_id, created_gmt, stock_after, change_qty, source FROM {$table} WHERE parent_id = %d ORDER BY created_gmt ASC, id ASC", $product_id ), ARRAY_A );
 			// phpcs:enable
-			foreach ( $children as $i => $c ) {
-				$children[ $i ] = array( strtotime( $c['created_gmt'] . ' UTC' ), (float) $c['change_qty'] );
-			}
-			$totals = array();
-			$prev   = 0;
-			$first  = 0;
-			$n      = count( $children );
-			foreach ( $rows as $r ) {
-				$time = strtotime( $r['created_gmt'] . ' UTC' );
+			foreach ( $rows as $i => $r ) {
+				$rows[ $i ]['time'] = strtotime( $r['created_gmt'] . ' UTC' );
 				// A change writes the variation first; a stock check writes the main product first, then its variations.
-				$end = $time + ( 0 === strpos( $r['source'], 'check' ) ? MINUTE_IN_SECONDS : 2 );
-				while ( $first < $n && $children[ $first ][0] < $prev - 2 ) {
+				$rows[ $i ]['end'] = $rows[ $i ]['time'] + ( 0 === strpos( $r['source'], 'check' ) ? MINUTE_IN_SECONDS : 2 );
+			}
+			$changes = array();
+			foreach ( $children as $i => $c ) {
+				$children[ $i ]['time'] = strtotime( $c['created_gmt'] . ' UTC' );
+				if ( null !== $c['change_qty'] ) {
+					$changes[] = array( $children[ $i ]['time'], (float) $c['change_qty'] );
+				}
+			}
+			$own_ids = $own ? $this->own_stock_rows( $rows, $children, (float) get_post_meta( $product_id, '_stock', true ) ) : array();
+			$totals  = array();
+			$prev    = 0;
+			$first   = 0;
+			$n       = count( $changes );
+			foreach ( $rows as $r ) {
+				while ( $first < $n && $changes[ $first ][0] < $prev - 2 ) {
 					++$first;
 				}
-				if ( null !== $r['change_qty'] ) {
+				if ( isset( $own_ids[ $r['id'] ] ) ) {
+					if ( $own_ids[ $r['id'] ] ) {
+						$totals[] = (int) $r['id'];
+					}
+				} elseif ( null !== $r['change_qty'] ) {
 					$qty   = (float) $r['change_qty'];
 					$sum   = 0.0;
 					$found = false;
-					for ( $i = $first; $i < $n && $children[ $i ][0] <= $end && ! $found; $i++ ) {
-						$found = ( ! $strict || ( $children[ $i ][0] >= $time - 2 && Alg_WC_Stock_Snapshot_Log::same( $qty, $children[ $i ][1] ) ) );
-						$sum  += ( $children[ $i ][0] > $prev ? $children[ $i ][1] : 0 );
+					for ( $i = $first; $i < $n && $changes[ $i ][0] <= $r['end'] && ! $found; $i++ ) {
+						$found = ( ! $strict || ( $changes[ $i ][0] >= $r['time'] - 2 && Alg_WC_Stock_Snapshot_Log::same( $qty, $changes[ $i ][1] ) ) );
+						$sum  += ( $changes[ $i ][0] > $prev ? $changes[ $i ][1] : 0 );
 					}
 					if ( $found || ( $sum && Alg_WC_Stock_Snapshot_Log::same( $qty, $sum ) ) ) {
 						$totals[] = (int) $r['id'];
 					}
 				}
-				$prev = $time;
+				$prev = $r['time'];
 			}
 			$this->log->mark_totals( $totals );
+		}
+
+		/**
+		 * Main product with its own stock: which rows are not a change of that stock?
+		 *
+		 * 3.0.0 and 3.0.1 saved its own stock on its own changes and the total on changes of a variation. Each switch
+		 * between the two made a jump as big as the stock of all variations. After the first jump the own stock is known,
+		 * and with it what every row is.
+		 *
+		 * @version 3.0.2
+		 * @since   3.0.2
+		 *
+		 * @param array $rows     Rows of the main product, oldest first.
+		 * @param array $children Rows of its variations, oldest first.
+		 * @param float $now      Its own stock now.
+		 *
+		 * @return bool[] Row id => true: total or jump, false: change of its own stock. Rows that cannot be told are left out.
+		 */
+		protected function own_stock_rows( $rows, $children, $now ) {
+			$same  = array( 'Alg_WC_Stock_Snapshot_Log', 'same' );
+			$out   = array();
+			$own   = null; // Own stock, once known.
+			$early = array(); // Rows before the first jump.
+			$stock = array(); // Stock of each variation at the time of the row.
+			$near  = 0;
+			$at    = 0;
+			$n     = count( $children );
+			foreach ( $rows as $i => $r ) {
+				if ( $i && 'start' === $r['source'] ) {
+					// Written by 3.0.2 or newer, which marks its total rows itself.
+					if ( $early && ! $out && array_sum( $stock ) && $same( $rows[ $i - 1 ]['stock_after'] + array_sum( $stock ), (float) $r['stock_after'] ) ) {
+						$out = array_fill_keys( $early, false ); // This total followed its own stock: so far all rows were that.
+					}
+					foreach ( array_slice( $rows, $i ) as $x ) {
+						$out[ $x['id'] ] = false;
+					}
+					break;
+				}
+				$check = ( 0 === strpos( $r['source'], 'check' ) );
+				while ( $at < $n && ( $children[ $at ]['time'] < $r['time'] || ( $check ? ( $children[ $at ]['time'] <= $r['end'] && 0 === strpos( $children[ $at ]['source'], 'check' ) ) : ( $children[ $at ]['time'] === $r['time'] && (int) $children[ $at ]['id'] < (int) $r['id'] ) ) ) ) {
+					$stock[ $children[ $at ]['product_id'] ] = (float) $children[ $at ]['stock_after'];
+					$near                                    = $children[ $at ]['time'];
+					++$at;
+				}
+				if ( null === $r['change_qty'] ) {
+					continue;
+				}
+				$qty   = (float) $r['change_qty'];
+				$after = (float) $r['stock_after'];
+				$all   = array_sum( $stock );
+				$with  = ( $check || $near >= $r['time'] - 2 ); // A variation changed too.
+				if ( $all && ( $qty > 0 ? $with : 'outside' === $r['source'] ) && $same( abs( $qty ), $all ) ) {
+					$out[ $r['id'] ] = true;
+					if ( null === $own && $qty > 0 ) {
+						$out += array_fill_keys( $early, false ); // Up to here every row was its own stock.
+					}
+					$own = ( $qty > 0 ? (float) $r['stock_before'] : $after );
+				} elseif ( null === $own ) {
+					$early[] = $r['id'];
+				} elseif ( $with && 'outside' !== $r['source'] && $same( $after - $all, $own ) ) {
+					$out[ $r['id'] ] = true;
+				} elseif ( 'outside' === $r['source'] || $same( $after, $own + $qty ) || $same( $after - $all, $own + $qty ) ) {
+					$out[ $r['id'] ] = false;
+					$own            += $qty;
+				}
+			}
+			if ( $early && ! $out && array_sum( $stock ) && $same( (float) $rows[ count( $rows ) - 1 ]['stock_after'], $now ) ) {
+				$out = array_fill_keys( $early, false ); // No jump, and the last row is its own stock: all rows are.
+			}
+			return $out;
 		}
 
 		/**

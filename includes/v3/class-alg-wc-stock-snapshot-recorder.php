@@ -192,6 +192,11 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Recorder' ) ) :
 			$ctx         = $this->context();
 			unset( $this->before[ $id ] );
 
+			if ( $product->is_type( 'variable' ) ) {
+				$this->write_main( $product, $stock, $before, $ctx );
+				return;
+			}
+
 			if ( ! $is_var || self::do_variations() ) {
 				$this->write( $id, $stock, $before, $ctx, $is_var ? $product->get_parent_id() : 0 );
 			}
@@ -200,10 +205,58 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Recorder' ) ) :
 				$parent_id = $product->get_parent_id();
 				$parent    = $parent_id ? wc_get_product( $parent_id ) : null;
 				if ( $parent ) {
+					$total = self::total_stock( $parent );
+					if ( is_numeric( $before ) && null !== $stock && null !== $total ) {
+						$this->log->switch_level( $parent_id, $total - $stock + $before, $parent->get_manage_stock() ? $parent->get_stock_quantity() : null );
+					}
+					if ( ! self::do_variations() && 'adjust' === $ctx['source'] ) {
+						$ctx['context'] .= ' of:' . $id; // Undo on this row would change the main product, not the variation.
+					}
 					// The variation has its own row: mark this one, so sums over products count the change once.
-					$this->total_rows[ $id ] = $this->write( $parent_id, self::total_stock( $parent ), false, $ctx, 0, self::do_variations() );
+					$this->total_rows[ $id ] = $this->write( $parent_id, $total, false, $ctx, 0, self::do_variations() );
 				}
 			}
+		}
+
+		/**
+		 * The own stock of a variable product was set. With "Total of variable products" on, its rows hold the total.
+		 *
+		 * @version 3.0.2
+		 * @since   3.0.2
+		 *
+		 * @param WC_Product $product Main product.
+		 * @param mixed      $stock   Own stock after (null: not tracked).
+		 * @param mixed      $before  Own stock before (false: unknown, null: not tracked).
+		 * @param array      $ctx     Context.
+		 */
+		protected function write_main( $product, $stock, $before, $ctx ) {
+			$id     = $product->get_id();
+			$others = self::variations_stock( $product );
+			$sum    = function ( $own ) use ( $others ) {
+				return ( null === $others || false === $own ) ? $own : (float) $own + $others;
+			};
+			$on     = self::do_parent_total();
+			$new    = $on ? $sum( $stock ) : $stock;
+			$old    = $on ? $sum( $before ) : $before;
+			if ( false !== $before ) {
+				$this->log->switch_level( $id, $old, $on ? $before : $sum( $before ) );
+				if ( $on && ( null === $before ) !== ( null === $stock ) && ! Alg_WC_Stock_Snapshot_Log::same( Alg_WC_Stock_Snapshot_Log::num( $old ), Alg_WC_Stock_Snapshot_Log::num( $new ) ) ) {
+					// Tracking of the own stock was turned on or off: a new level, not a change.
+					$this->log->record(
+						$id,
+						$new,
+						array(
+							'source'  => $ctx['source'],
+							'user_id' => $ctx['user_id'],
+							'context' => $ctx['context'],
+							'note'    => isset( $ctx['note'] ) ? $ctx['note'] : '',
+							'before'  => null,
+						)
+					);
+					return;
+				}
+			}
+			$this->write( $id, $new, $old, $ctx, 0 );
 		}
 
 		/**
@@ -310,12 +363,28 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Recorder' ) ) :
 		 * @return float|null
 		 */
 		public static function total_stock( $product ) {
-			$stock = $product->get_manage_stock() ? $product->get_stock_quantity() : null;
+			$stock  = $product->get_manage_stock() ? $product->get_stock_quantity() : null;
+			$others = self::variations_stock( $product );
+			return ( null === $others ) ? $stock : (float) $stock + $others;
+		}
+
+		/**
+		 * Stock of the variations that track their own (null: none does).
+		 *
+		 * @version 3.0.2
+		 * @since   3.0.2
+		 *
+		 * @param WC_Product $product Main product.
+		 *
+		 * @return float|null
+		 */
+		public static function variations_stock( $product ) {
+			$stock = null;
 			if ( $product->is_type( 'variable' ) ) {
 				foreach ( $product->get_children() as $child_id ) {
 					$child = wc_get_product( $child_id );
 					if ( $child && $child->get_manage_stock() && 'parent' !== $child->get_manage_stock() && null !== $child->get_stock_quantity() ) {
-						$stock = ( null === $stock ? 0 : $stock ) + $child->get_stock_quantity();
+						$stock = (float) $stock + $child->get_stock_quantity();
 					}
 				}
 			}

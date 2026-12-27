@@ -87,6 +87,9 @@ Every connected site gets free monthly credits. You can buy more on the AI Credi
 == Changelog ==
 
 = Unreleased =
+* Fix - "Total of variable products", when the main product also has its own stock: a sale or edit of that stock no longer adds a false "Changed outside WooCommerce" line, and false amounts saved before are not counted any more. Turning the setting on or off starts a new level instead of a change.
+* Fix - Adjust stock: "Undo" shows on the variation only, not on the total of its main product.
+* Fix - Restocked products in the Overview and the AI answers: a variation is listed once, without its main product.
 * Fix - History: a search that finds no product shows no changes, instead of the changes of all main products. The CSV follows the same rule.
 * Fix - "Total of variable products": a sale, refund or other change of a variation is counted once in the Overview, the chart and the AI numbers. History saved before this version is corrected in the background.
 * Fix - Adjust stock: "Undo" is shown when the note has a "#", for example an invoice number.

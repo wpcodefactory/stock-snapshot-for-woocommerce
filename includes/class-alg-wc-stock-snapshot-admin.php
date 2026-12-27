@@ -497,7 +497,8 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Admin' ) ) :
 		}
 
 		/**
-		 * Can this row be undone? Not a starting level, not undone already, not an undo itself.
+		 * Can this row be undone? Not a starting level, not undone already, not an undo itself, not the total of a main
+		 * product (the row of the variation is the one to undo).
 		 *
 		 * @version 3.0.2
 		 * @since   3.0.2
@@ -507,7 +508,11 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Admin' ) ) :
 		 * @return bool
 		 */
 		public function can_undo( $row ) {
-			return ( 'adjust' === $row['source'] && null !== $row['change_qty'] && false === strpos( $row['context'], 'undone' ) && ! $this->get_core()->log->undo_of( $row ) );
+			if ( 'adjust' !== $row['source'] || null === $row['change_qty'] || preg_match( '/undone| of:\d/', $row['context'] ) || false !== strpos( $row['context'], Alg_WC_Stock_Snapshot_Log::TOTAL_MARK ) || $this->get_core()->log->undo_of( $row ) ) {
+				return false;
+			}
+			$product = wc_get_product( (int) $row['product_id'] );
+			return ( ! $product || ! $product->is_type( 'variable' ) || $product->managing_stock() );
 		}
 
 		/**
