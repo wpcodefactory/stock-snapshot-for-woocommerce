@@ -645,43 +645,57 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Jobs' ) ) :
 				return;
 			}
 			if ( ! function_exists( 'as_enqueue_async_action' ) || ! get_option( self::REPAIR_OPTION ) ) {
-				$this->repair_batch(); // The first batch at once: most stores need no more.
+				$this->repair_batch( 2 ); // The first two seconds at once: most stores need no more.
 			} elseif ( ! as_has_scheduled_action( 'alg_wc_stock_snapshot_repair_batch' ) ) {
 				as_enqueue_async_action( 'alg_wc_stock_snapshot_repair_batch', array(), self::GROUP );
 			}
 		}
 
 		/**
-		 * One batch: up to BATCH variable products.
+		 * One batch: up to BATCH variable products, or the given time.
 		 *
 		 * @version 3.0.2
 		 * @since   3.0.2
+		 *
+		 * @param int $seconds Start no other product after this time.
 		 */
-		public function repair_batch() {
+		public function repair_batch( $seconds = 15 ) {
 			if ( ! $this->repair_needed() ) {
 				return;
 			}
+			$stop  = microtime( true ) + max( 1, (int) $seconds );
 			$state = get_option( self::REPAIR_OPTION, array() );
 			if ( empty( $state['status'] ) ) {
 				$state = array(
 					'status'  => 'running',
 					'last_id' => 0,
+					'undo'    => 0,
 				);
+				update_option( self::REPAIR_OPTION, $state, false ); // Saved first: if this request ends early, the background goes on.
+			}
+			if ( empty( $state['undo'] ) ) {
 				$this->repair_undo_rows();
+				$state['undo'] = 1;
 			}
 			global $wpdb;
 			$table = $wpdb->alg_wc_stock_log;
 			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, integer list, one-time background pass.
 			$parents = array_map( 'intval', $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT parent_id FROM {$table} WHERE parent_id > %d ORDER BY parent_id ASC LIMIT %d", $state['last_id'], self::BATCH ) ) );
 			if ( $parents ) {
-				$in = implode( ',', $parents );
-				foreach ( $wpdb->get_col( "SELECT DISTINCT product_id FROM {$table} WHERE product_id IN ({$in}) AND parent_id = 0 AND change_qty IS NOT NULL" ) as $id ) {
-					$this->repair_totals( (int) $id );
+				$in   = implode( ',', $parents );
+				$main = array_map( 'intval', $wpdb->get_col( "SELECT DISTINCT product_id FROM {$table} WHERE product_id IN ({$in}) AND parent_id = 0 AND change_qty IS NOT NULL" ) );
+				foreach ( $parents as $id ) {
+					if ( microtime( true ) >= $stop ) {
+						break;
+					}
+					if ( in_array( $id, $main, true ) ) {
+						$this->repair_totals( $id );
+					}
+					$state['last_id'] = $id;
 				}
-				$state['last_id'] = end( $parents );
 			}
 			// phpcs:enable
-			$more            = ( count( $parents ) === self::BATCH );
+			$more            = ( count( $parents ) === self::BATCH || ( $parents && end( $parents ) !== $state['last_id'] ) );
 			$state['status'] = ( $more ? 'running' : 'done' );
 			update_option( self::REPAIR_OPTION, $state, false );
 			if ( $more && function_exists( 'as_enqueue_async_action' ) ) {
@@ -716,9 +730,10 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Jobs' ) ) :
 			foreach ( $children as $i => $c ) {
 				$children[ $i ] = array( strtotime( $c['created_gmt'] . ' UTC' ), (float) $c['change_qty'] );
 			}
-			$prev  = 0;
-			$first = 0;
-			$n     = count( $children );
+			$totals = array();
+			$prev   = 0;
+			$first  = 0;
+			$n      = count( $children );
 			foreach ( $rows as $r ) {
 				$time = strtotime( $r['created_gmt'] . ' UTC' );
 				// A change writes the variation first; a stock check writes the main product first, then its variations.
@@ -735,11 +750,12 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Jobs' ) ) :
 						$sum  += ( $children[ $i ][0] > $prev ? $children[ $i ][1] : 0 );
 					}
 					if ( $found || ( $sum && Alg_WC_Stock_Snapshot_Log::same( $qty, $sum ) ) ) {
-						$this->log->mark_total( (int) $r['id'], $r['context'] );
+						$totals[] = (int) $r['id'];
 					}
 				}
 				$prev = $time;
 			}
+			$this->log->mark_totals( $totals );
 		}
 
 		/**

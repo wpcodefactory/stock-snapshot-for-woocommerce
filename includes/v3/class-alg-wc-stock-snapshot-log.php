@@ -308,6 +308,28 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Log' ) ) :
 		}
 
 		/**
+		 * Mark many saved rows as totals.
+		 *
+		 * @version 3.0.2
+		 * @since   3.0.2
+		 *
+		 * @param int[] $ids Row IDs.
+		 */
+		public function mark_totals( $ids ) {
+			if ( ! $ids ) {
+				return;
+			}
+			global $wpdb;
+			$table = self::table();
+			update_option( self::TOTALS_OPTION, 'yes', false );
+			foreach ( array_chunk( array_map( 'intval', $ids ), 1000 ) as $part ) {
+				$in = implode( ',', $part );
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, integer list.
+				$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET context = LTRIM(CONCAT(LEFT(context, %d), ' ', %s)) WHERE id IN ({$in}) AND INSTR(context, %s) = 0", 190 - strlen( self::TOTAL_MARK ), self::TOTAL_MARK, self::TOTAL_MARK ) );
+			}
+		}
+
+		/**
 		 * SQL condition that leaves out marked total rows (empty when the store has none).
 		 *
 		 * @version 3.0.2
