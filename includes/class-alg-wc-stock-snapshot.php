@@ -208,7 +208,7 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot' ) ) :
 		/**
 		 * Version updated.
 		 *
-		 * @version 2.3.1
+		 * @version 3.0.2
 		 * @since   1.0.0
 		 *
 		 */
@@ -220,7 +220,7 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot' ) ) :
 			}
 
 			// Coming from 2.x: show where the screens moved (once per user), drop the autoloaded 2.x caches.
-			if ( '' !== $previous && version_compare( $previous, '3.0.1', '<' ) ) {
+			if ( '' !== $previous && (int) $previous < 3 ) { // Major version only: no number here that a version bump could change.
 				update_option( 'alg_wc_stock_snapshot_upgraded_from_2', $previous, false );
 				$this->core->delete_transients();
 			}

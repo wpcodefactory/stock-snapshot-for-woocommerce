@@ -162,7 +162,7 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Reports' ) ) :
 		/**
 		 * Summary of a period.
 		 *
-		 * @version 3.0.0
+		 * @version 3.0.2
 		 * @since   3.0.0
 		 *
 		 * @param string $from Local Y-m-d.
@@ -172,7 +172,7 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Reports' ) ) :
 		 */
 		public function summary( $from, $to ) {
 			$b      = self::bounds( $from, $to );
-			$by     = $this->log->totals_by_source( $b );
+			$by     = $this->log->totals_by_source( $b + array( 'no_totals' => true ) );
 			$sum    = array(
 				'sold'      => 0,
 				'returned'  => 0,
@@ -195,14 +195,15 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Reports' ) ) :
 			}
 			global $wpdb;
 			$table           = $wpdb->alg_wc_stock_log;
-			$sum['products'] = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(DISTINCT product_id) FROM {$table} WHERE created_gmt >= %s AND created_gmt < %s AND change_qty IS NOT NULL", $b['from'], $b['to'] ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
+			$once            = Alg_WC_Stock_Snapshot_Log::no_totals_sql();
+			$sum['products'] = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(DISTINCT product_id) FROM {$table} WHERE created_gmt >= %s AND created_gmt < %s AND change_qty IS NOT NULL{$once}", $b['from'], $b['to'] ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
 			return $sum;
 		}
 
 		/**
 		 * Daily units for a chart: every day of the period, in and out.
 		 *
-		 * @version 3.0.0
+		 * @version 3.0.2
 		 * @since   3.0.0
 		 *
 		 * @param string $from Local Y-m-d.
@@ -212,7 +213,8 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Reports' ) ) :
 		 * @return array Y-m-d => in, out, sold
 		 */
 		public function daily( $from, $to, $q = array() ) {
-			$rows = $this->log->daily( array_merge( $q, self::bounds( $from, $to ) ) );
+			$q    = array_merge( array( 'no_totals' => empty( $q['product_id'] ) ), $q, self::bounds( $from, $to ) );
+			$rows = $this->log->daily( $q );
 			$out  = array();
 			for ( $t = strtotime( $from ); $t <= strtotime( $to ); $t += DAY_IN_SECONDS ) {
 				$d         = gmdate( 'Y-m-d', $t );
@@ -262,7 +264,7 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Reports' ) ) :
 		/**
 		 * Products with the biggest drops in a period (any reason).
 		 *
-		 * @version 3.0.0
+		 * @version 3.0.2
 		 * @since   3.0.0
 		 *
 		 * @param string $from  Local Y-m-d.
@@ -275,13 +277,14 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Reports' ) ) :
 			global $wpdb;
 			$table = $wpdb->alg_wc_stock_log;
 			$b     = self::bounds( $from, $to );
+			$once  = Alg_WC_Stock_Snapshot_Log::no_totals_sql();
 			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
 			return $wpdb->get_results(
 				$wpdb->prepare(
 					"SELECT product_id, MAX(parent_id) AS parent_id,
 					SUM(CASE WHEN source IN ('order','order_edit') THEN -change_qty ELSE 0 END) AS sold,
 					SUM(CASE WHEN source NOT IN ('order','order_edit','order_cancel','refund') AND change_qty < 0 THEN -change_qty ELSE 0 END) AS removed
-					FROM {$table} WHERE created_gmt >= %s AND created_gmt < %s AND change_qty IS NOT NULL
+					FROM {$table} WHERE created_gmt >= %s AND created_gmt < %s AND change_qty IS NOT NULL{$once}
 					GROUP BY product_id HAVING sold > 0 OR removed > 0 ORDER BY (sold + removed) DESC LIMIT %d",
 					$b['from'],
 					$b['to'],
@@ -295,7 +298,7 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Reports' ) ) :
 		/**
 		 * Units sold per product over the last N days (orders minus cancellations and refunds).
 		 *
-		 * @version 3.0.0
+		 * @version 3.0.2
 		 * @since   3.0.0
 		 *
 		 * @param int   $days        Days.
@@ -307,11 +310,12 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Reports' ) ) :
 			global $wpdb;
 			$table = $wpdb->alg_wc_stock_log;
 			$in    = $product_ids ? ' AND product_id IN (' . implode( ',', array_map( 'absint', $product_ids ) ) . ')' : '';
+			$once  = Alg_WC_Stock_Snapshot_Log::no_totals_sql();
 			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
 			$rows = $wpdb->get_results(
 				$wpdb->prepare(
 					"SELECT product_id, SUM(-change_qty) AS units FROM {$table}
-					WHERE created_gmt >= %s AND source IN ('order','order_edit','order_cancel','refund') AND change_qty IS NOT NULL{$in}
+					WHERE created_gmt >= %s AND source IN ('order','order_edit','order_cancel','refund') AND change_qty IS NOT NULL{$in}{$once}
 					GROUP BY product_id",
 					gmdate( 'Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS )
 				),
@@ -546,6 +550,32 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Reports' ) ) :
 				'exists'   => true,
 			);
 			return $cache[ $product_id ];
+		}
+
+		/**
+		 * Product name for History, its CSV and the emails, with its categories when the 2.x filter asks for them.
+		 *
+		 * @version 3.0.2
+		 * @since   3.0.2
+		 *
+		 * @param int $product_id Product.
+		 *
+		 * @return string
+		 */
+		public static function report_name( $product_id ) {
+			$name = self::product_info( $product_id )['name'];
+
+			/**
+			 * Filters whether the product name is followed by its categories (2.x filter).
+			 *
+			 * @param bool $add Add the categories.
+			 */
+			if ( true !== apply_filters( 'alg_wc_stock_snapshot_report_product_name_add_category_list', false ) ) {
+				return $name;
+			}
+			$parent_id = (int) wp_get_post_parent_id( $product_id );
+			$list      = wp_strip_all_tags( (string) wc_get_product_category_list( $parent_id ? $parent_id : $product_id ) );
+			return ( '' === $list ? $name : sprintf( '%s (%s)', $name, $list ) );
 		}
 	}
 

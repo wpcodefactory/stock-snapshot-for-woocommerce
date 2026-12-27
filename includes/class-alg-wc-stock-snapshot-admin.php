@@ -257,11 +257,16 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Admin' ) ) :
 		/**
 		 * One-time notice after the update: where the plugin moved.
 		 *
-		 * @version 3.0.0
+		 * @version 3.0.2
 		 * @since   3.0.0
 		 */
 		public function moved_notice() {
 			if ( ! current_user_can( self::cap() ) || get_user_meta( get_current_user_id(), 'alg_wc_stock_snapshot_moved_seen', true ) || ! get_option( 'alg_wc_stock_snapshot_upgraded_from_2' ) ) {
+				return;
+			}
+			// 3.0.1 also left this mark on stores that started with 3.0.0: those have no imported 2.x history.
+			$import = get_option( Alg_WC_Stock_Snapshot_Jobs::IMPORT_OPTION, array() );
+			if ( (int) get_option( 'alg_wc_stock_snapshot_upgraded_from_2' ) >= 3 && empty( $import['total'] ) ) {
 				return;
 			}
 			$screen = get_current_screen();
@@ -417,7 +422,7 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Admin' ) ) :
 		/**
 		 * Change stock with a reason (the row gets source "adjust", the reason and the note).
 		 *
-		 * @version 3.0.0
+		 * @version 3.0.2
 		 * @since   3.0.0
 		 *
 		 * @param WC_Product $product Product.
@@ -425,20 +430,21 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Admin' ) ) :
 		 * @param string     $mode    add|remove|set.
 		 * @param string     $reason  Reason key.
 		 * @param string     $note    Note.
+		 * @param int        $undo_of History row that this change undoes.
 		 *
 		 * @return float|WP_Error New stock.
 		 */
-		public function adjust( $product, $qty, $mode, $reason, $note = '' ) {
+		public function adjust( $product, $qty, $mode, $reason, $note = '', $undo_of = 0 ) {
 			if ( ! $product->managing_stock() ) {
 				return new WP_Error( 'not_tracked', __( 'This product does not track stock. Turn on "Track stock quantity" in its Inventory tab first.', 'stock-snapshot-for-woocommerce' ) );
 			}
 			$reasons = self::reasons();
 			$label   = isset( $reasons[ $reason ] ) ? $reasons[ $reason ] : $reasons['other'];
 			$text    = trim( $label . ( '' !== $note ? ': ' . $note : '' ) );
-			$force   = function ( $ctx ) use ( $text, $reason ) {
+			$force   = function ( $ctx ) use ( $text, $reason, $undo_of ) {
 				$ctx['source']  = 'adjust';
 				$ctx['note']    = $text;
-				$ctx['context'] = 'reason:' . $reason;
+				$ctx['context'] = 'reason:' . $reason . ( $undo_of ? ' undo:' . (int) $undo_of : '' );
 				return $ctx;
 			};
 			add_filter( 'alg_wc_stock_snapshot_change_context', $force );
@@ -491,9 +497,23 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Admin' ) ) :
 		}
 
 		/**
+		 * Can this row be undone? Not a starting level, not undone already, not an undo itself.
+		 *
+		 * @version 3.0.2
+		 * @since   3.0.2
+		 *
+		 * @param array $row Row.
+		 *
+		 * @return bool
+		 */
+		public function can_undo( $row ) {
+			return ( 'adjust' === $row['source'] && null !== $row['change_qty'] && false === strpos( $row['context'], 'undone' ) && ! $this->get_core()->log->undo_of( $row ) );
+		}
+
+		/**
 		 * Undo an adjustment (writes the reverse change; history keeps both rows).
 		 *
-		 * @version 3.0.0
+		 * @version 3.0.2
 		 * @since   3.0.0
 		 */
 		public function handle_undo() {
@@ -502,7 +522,7 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Admin' ) ) :
 			global $wpdb;
 			$table = $wpdb->alg_wc_stock_log;
 			$row   = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", $id ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
-			if ( ! $row || 'adjust' !== $row['source'] || null === $row['change_qty'] || false !== strpos( $row['context'], 'undone' ) ) {
+			if ( ! $row || ! $this->can_undo( $row ) ) {
 				$this->back( 'adjust', 'bad', __( 'This change cannot be undone.', 'stock-snapshot-for-woocommerce' ) );
 			}
 			$product = wc_get_product( (int) $row['product_id'] );
@@ -511,7 +531,7 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Admin' ) ) :
 			}
 			$change = (float) $row['change_qty'];
 			/* translators: %d: history row number. */
-			$new = $this->adjust( $product, abs( $change ), $change > 0 ? 'remove' : 'add', 'other', sprintf( __( 'undo of change #%d', 'stock-snapshot-for-woocommerce' ), $id ) );
+			$new = $this->adjust( $product, abs( $change ), $change > 0 ? 'remove' : 'add', 'other', sprintf( __( 'undo of change #%d', 'stock-snapshot-for-woocommerce' ), $id ), $id );
 			if ( is_wp_error( $new ) ) {
 				$this->back( 'adjust', 'bad', $new->get_error_message() );
 			}
@@ -729,7 +749,7 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Admin' ) ) :
 		/**
 		 * CSV line of a history row.
 		 *
-		 * @version 3.0.0
+		 * @version 3.0.2
 		 * @since   3.0.0
 		 *
 		 * @param array $r Row.
@@ -740,7 +760,7 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Admin' ) ) :
 			$info = Alg_WC_Stock_Snapshot_Reports::product_info( (int) $r['product_id'] );
 			return array(
 				get_date_from_gmt( $r['created_gmt'], 'Y-m-d H:i:s' ),
-				$info['name'],
+				Alg_WC_Stock_Snapshot_Reports::report_name( (int) $r['product_id'] ),
 				$info['sku'],
 				$r['product_id'],
 				$r['parent_id'] ? $r['parent_id'] : '',
@@ -749,7 +769,7 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Admin' ) ) :
 				null === $r['stock_after'] ? '' : wc_stock_amount( $r['stock_after'] ),
 				Alg_WC_Stock_Snapshot_Reports::source_label( $r['source'] ),
 				$r['order_id'] ? $r['order_id'] : '',
-				$this->user_name( (int) $r['user_id'], $r['source'] ),
+				$this->user_name( (int) $r['user_id'], $r['source'], $r['context'] ),
 				$r['note'],
 			);
 		}
@@ -865,15 +885,16 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Admin' ) ) :
 		/**
 		 * Who made a change.
 		 *
-		 * @version 3.0.0
+		 * @version 3.0.2
 		 * @since   3.0.0
 		 *
 		 * @param int    $user_id User.
 		 * @param string $source  Source.
+		 * @param string $context Context of the row.
 		 *
 		 * @return string
 		 */
-		public function user_name( $user_id, $source = '' ) {
+		public function user_name( $user_id, $source = '', $context = '' ) {
 			if ( ! $user_id ) {
 				if ( in_array( $source, array( 'order', 'order_cancel', 'refund' ), true ) ) {
 					return __( 'Customer or checkout', 'stock-snapshot-for-woocommerce' );
@@ -881,7 +902,18 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Admin' ) ) :
 				if ( 0 === strpos( $source, 'check' ) ) {
 					return __( 'Automatic', 'stock-snapshot-for-woocommerce' );
 				}
-				return __( 'Guest', 'stock-snapshot-for-woocommerce' );
+				if ( '' === $source ) {
+					return __( 'Guest', 'stock-snapshot-for-woocommerce' );
+				}
+				$context = trim( str_replace( Alg_WC_Stock_Snapshot_Log::TOTAL_MARK, '', $context ) );
+				if ( in_array( $context, array( 'cron', 'ajax:as_async_request_queue_runner' ), true ) ) {
+					return __( 'Automatic', 'stock-snapshot-for-woocommerce' );
+				}
+				// A guest only when the request is known: a page, AJAX or API request without a login, or a 2.x row with details.
+				$is_guest = ( 0 === strpos( $context, 'v2:' ) ) ?
+					'' !== trim( preg_replace( '/^v2:(#\d+)?/', '', $context ) ) :
+					( in_array( $source, array( 'other', 'rest' ), true ) && '' !== $context && 'cli' !== $context );
+				return $is_guest ? __( 'Guest', 'stock-snapshot-for-woocommerce' ) : __( 'Not recorded', 'stock-snapshot-for-woocommerce' );
 			}
 			$user = get_user_by( 'ID', $user_id );
 			/* translators: %d: user ID. */
@@ -1146,7 +1178,7 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Admin' ) ) :
 		/**
 		 * Product box: chart of 90 days, the last 10 changes (variations included), links.
 		 *
-		 * @version 3.0.0
+		 * @version 3.0.2
 		 * @since   1.0.0
 		 */
 		public function create_stock_snapshot_meta_box() {
@@ -1186,7 +1218,7 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Admin' ) ) :
 				echo '<td class="num">' . wp_kses_post( self::change_html( null === $r['change_qty'] ? null : $r['change_qty'] ) ) . '</td>';
 				echo '<td class="num">' . esc_html( self::amount( $r['stock_after'] ) ) . '</td>';
 				echo '<td>' . wp_kses_post( self::reason_html( $r ) ) . '</td>';
-				echo '<td>' . esc_html( $this->user_name( (int) $r['user_id'], $r['source'] ) ) . '</td></tr>';
+				echo '<td>' . esc_html( $this->user_name( (int) $r['user_id'], $r['source'], $r['context'] ) ) . '</td></tr>';
 			}
 			echo '</tbody></table></div><div class="wpf-shr-box-foot">';
 			echo '<a href="' . esc_url( $this->url( array( 'tab' => 'history', 'product' => $product_id ) ) ) . '">';

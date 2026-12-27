@@ -215,18 +215,20 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Screens' ) ) :
 		/**
 		 * Product cell.
 		 *
-		 * @version 3.0.0
+		 * @version 3.0.2
 		 * @since   3.0.0
 		 *
-		 * @param int  $product_id Product.
-		 * @param bool $link_hist  Link to the product's history (else to the product).
+		 * @param int    $product_id Product.
+		 * @param bool   $link_hist  Link to the product's history (else to the product).
+		 * @param string $name       Name to show ('': the product name).
 		 *
 		 * @return string HTML.
 		 */
-		public function product_cell( $product_id, $link_hist = true ) {
+		public function product_cell( $product_id, $link_hist = true, $name = '' ) {
 			$info = Alg_WC_Stock_Snapshot_Reports::product_info( $product_id );
 			$url  = $link_hist ? $this->admin->url( array( 'tab' => 'history', 'product' => $product_id ) ) : $info['edit_url'];
-			$html = $url ? '<a href="' . esc_url( $url ) . '">' . esc_html( $info['name'] ) . '</a>' : esc_html( $info['name'] );
+			$name = ( '' === $name ? $info['name'] : $name );
+			$html = $url ? '<a href="' . esc_url( $url ) . '">' . esc_html( $name ) . '</a>' : esc_html( $name );
 			if ( '' !== $info['sku'] ) {
 				/* translators: %s: SKU. */
 				$html .= '<span class="wpf-shr-sub">' . esc_html( sprintf( __( 'SKU %s', 'stock-snapshot-for-woocommerce' ), $info['sku'] ) ) . '</span>';
@@ -414,7 +416,7 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Screens' ) ) :
 		/**
 		 * Query from the History filters (also used by the export).
 		 *
-		 * @version 3.0.0
+		 * @version 3.0.2
 		 * @since   3.0.0
 		 *
 		 * @return array
@@ -457,7 +459,7 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Screens' ) ) :
 				} else {
 					$ids                   = $this->find_products( $search );
 					$q['product_ids']      = $ids ? $ids : array( 0 );
-					$q['include_children'] = true;
+					$q['include_children'] = (bool) $ids; // Main products have parent 0: with no match, "children of 0" would be all of them.
 				}
 			}
 			return $q;
@@ -608,7 +610,7 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Screens' ) ) :
 		/**
 		 * History table.
 		 *
-		 * @version 3.0.0
+		 * @version 3.0.2
 		 * @since   3.0.0
 		 *
 		 * @param array $rows         Rows.
@@ -628,13 +630,14 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Screens' ) ) :
 			echo '<th>' . esc_html__( 'By', 'stock-snapshot-for-woocommerce' ) . '</th>';
 			echo '</tr></thead><tbody>';
 			foreach ( $rows as $r ) {
+				$name = Alg_WC_Stock_Snapshot_Reports::report_name( (int) $r['product_id'] );
 				echo '<tr>';
 				echo '<td>' . esc_html( Alg_WC_Stock_Snapshot_Admin::when( $r['created_gmt'] ) ) . '</td>';
-				echo '<td>' . wp_kses_post( $show_product ? $this->product_cell( (int) $r['product_id'] ) : esc_html( Alg_WC_Stock_Snapshot_Reports::product_info( (int) $r['product_id'] )['name'] ) ) . '</td>';
+				echo '<td>' . wp_kses_post( $show_product ? $this->product_cell( (int) $r['product_id'], true, $name ) : esc_html( $name ) ) . '</td>';
 				echo '<td class="num">' . wp_kses_post( Alg_WC_Stock_Snapshot_Admin::change_html( null === $r['change_qty'] ? null : $r['change_qty'] ) ) . '</td>';
 				echo '<td class="num">' . esc_html( Alg_WC_Stock_Snapshot_Admin::amount( $r['stock_after'] ) ) . '</td>';
 				echo '<td>' . wp_kses_post( Alg_WC_Stock_Snapshot_Admin::reason_html( $r ) ) . '</td>';
-				echo '<td>' . esc_html( $this->admin->user_name( (int) $r['user_id'], $r['source'] ) ) . '</td>';
+				echo '<td>' . esc_html( $this->admin->user_name( (int) $r['user_id'], $r['source'], $r['context'] ) ) . '</td>';
 				echo '</tr>';
 			}
 			echo '</tbody></table></div>';
@@ -917,7 +920,7 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Screens' ) ) :
 		/**
 		 * Adjust stock screen.
 		 *
-		 * @version 3.0.0
+		 * @version 3.0.2
 		 * @since   3.0.0
 		 */
 		protected function view_adjust() {
@@ -960,10 +963,10 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Screens' ) ) :
 			echo '<div class="wpf-shr-table-wrap"><table class="wpf-shr-table"><thead><tr><th>' . esc_html__( 'Date', 'stock-snapshot-for-woocommerce' ) . '</th><th>' . esc_html__( 'Product', 'stock-snapshot-for-woocommerce' ) . '</th><th class="num">' . esc_html__( 'Change', 'stock-snapshot-for-woocommerce' ) . '</th><th class="num">' . esc_html__( 'Stock', 'stock-snapshot-for-woocommerce' ) . '</th><th>' . esc_html__( 'Reason', 'stock-snapshot-for-woocommerce' ) . '</th><th>' . esc_html__( 'By', 'stock-snapshot-for-woocommerce' ) . '</th><th></th></tr></thead><tbody>';
 			foreach ( $rows as $r ) {
 				$undone = ( false !== strpos( $r['context'], 'undone' ) );
-				echo '<tr><td>' . esc_html( Alg_WC_Stock_Snapshot_Admin::when( $r['created_gmt'] ) ) . '</td><td>' . wp_kses_post( $this->product_cell( (int) $r['product_id'] ) ) . '</td><td class="num">' . wp_kses_post( Alg_WC_Stock_Snapshot_Admin::change_html( $r['change_qty'] ) ) . '</td><td class="num">' . esc_html( Alg_WC_Stock_Snapshot_Admin::amount( $r['stock_after'] ) ) . '</td><td>' . wp_kses_post( Alg_WC_Stock_Snapshot_Admin::reason_html( $r ) ) . '</td><td>' . esc_html( $this->admin->user_name( (int) $r['user_id'], $r['source'] ) ) . '</td><td class="wpf-shr-row-actions">';
+				echo '<tr><td>' . esc_html( Alg_WC_Stock_Snapshot_Admin::when( $r['created_gmt'] ) ) . '</td><td>' . wp_kses_post( $this->product_cell( (int) $r['product_id'] ) ) . '</td><td class="num">' . wp_kses_post( Alg_WC_Stock_Snapshot_Admin::change_html( $r['change_qty'] ) ) . '</td><td class="num">' . esc_html( Alg_WC_Stock_Snapshot_Admin::amount( $r['stock_after'] ) ) . '</td><td>' . wp_kses_post( Alg_WC_Stock_Snapshot_Admin::reason_html( $r ) ) . '</td><td>' . esc_html( $this->admin->user_name( (int) $r['user_id'], $r['source'], $r['context'] ) ) . '</td><td class="wpf-shr-row-actions">';
 				if ( $undone ) {
 					echo '<span class="wpf-shr-chip">' . esc_html__( 'Undone', 'stock-snapshot-for-woocommerce' ) . '</span>';
-				} elseif ( null !== $r['change_qty'] && false === strpos( $r['note'], '#' ) ) {
+				} elseif ( $this->admin->can_undo( $r ) ) {
 					echo '<a class="wpf-shr-btn text" href="' . esc_url( $this->admin->post_url( 'undo', array( 'row' => $r['id'] ) ) ) . '">' . esc_html__( 'Undo', 'stock-snapshot-for-woocommerce' ) . '</a>';
 				}
 				echo '</td></tr>';

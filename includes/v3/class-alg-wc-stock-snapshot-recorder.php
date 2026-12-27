@@ -44,6 +44,13 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Recorder' ) ) :
 		protected $rows = array();
 
 		/**
+		 * Total row written with the last row of a variation in this request (variation id => row id).
+		 *
+		 * @var array
+		 */
+		protected $total_rows = array();
+
+		/**
 		 * Order context while WooCommerce changes stock for an order: array( source, order_id ).
 		 *
 		 * @var array|null
@@ -169,7 +176,7 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Recorder' ) ) :
 		/**
 		 * Stock was set: write the row.
 		 *
-		 * @version 3.0.0
+		 * @version 3.0.2
 		 * @since   3.0.0
 		 *
 		 * @param WC_Product $product Product.
@@ -193,7 +200,8 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Recorder' ) ) :
 				$parent_id = $product->get_parent_id();
 				$parent    = $parent_id ? wc_get_product( $parent_id ) : null;
 				if ( $parent ) {
-					$this->write( $parent_id, self::total_stock( $parent ), false, $ctx, 0 );
+					// The variation has its own row: mark this one, so sums over products count the change once.
+					$this->total_rows[ $id ] = $this->write( $parent_id, self::total_stock( $parent ), false, $ctx, 0, self::do_variations() );
 				}
 			}
 		}
@@ -201,7 +209,7 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Recorder' ) ) :
 		/**
 		 * Write a row; when the known "before" differs from the last row, first record the unexplained gap.
 		 *
-		 * @version 3.0.0
+		 * @version 3.0.2
 		 * @since   3.0.0
 		 *
 		 * @param int        $id        Product ID.
@@ -209,10 +217,11 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Recorder' ) ) :
 		 * @param mixed      $before    Stock before (false: unknown).
 		 * @param array      $ctx       Context.
 		 * @param int        $parent_id Parent ID.
+		 * @param bool       $is_total  Total of variations that have their own rows.
 		 *
 		 * @return int Row ID.
 		 */
-		protected function write( $id, $stock, $before, $ctx, $parent_id ) {
+		protected function write( $id, $stock, $before, $ctx, $parent_id, $is_total = false ) {
 			$last = $this->log->last_stock( $id );
 			if ( false !== $before ) {
 				$before = Alg_WC_Stock_Snapshot_Log::num( $before );
@@ -232,14 +241,62 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Recorder' ) ) :
 					'order_id'  => $ctx['order_id'],
 					'user_id'   => $ctx['user_id'],
 					'context'   => $ctx['context'],
-					'note'      => isset( $ctx['note'] ) ? $ctx['note'] : '',
+					'note'      => ! empty( $ctx['note'] ) ? $ctx['note'] : self::request_note( $id, $stock, $ctx, $parent_id ),
 					'parent_id' => $parent_id,
+					'is_total'  => $is_total,
 				)
 			);
 			if ( $row_id ) {
 				$this->rows[ $id ][] = $row_id;
 			}
 			return $row_id;
+		}
+
+		/**
+		 * Own text for the page or request a change came from (2.x filter), saved as the note of the row.
+		 *
+		 * @version 3.0.2
+		 * @since   3.0.2
+		 *
+		 * @param int   $product_id Product ID.
+		 * @param mixed $stock      Stock after.
+		 * @param array $ctx        Context.
+		 * @param int   $parent_id  Parent ID.
+		 *
+		 * @return string
+		 */
+		protected static function request_note( $product_id, $stock, $ctx, $parent_id ) {
+			if ( ! self::do_details() || ! isset( $_SERVER['REQUEST_URI'] ) || ! has_filter( 'alg_wc_stock_snapshot_request_uri_desc' ) ) {
+				return '';
+			}
+			$data = array(
+				'stock'       => $stock,
+				'hook'        => ( $parent_id ? 'woocommerce_update_product_variation' : 'woocommerce_update_product' ),
+				'user_id'     => get_current_user_id(),
+				'request_uri' => sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ),
+			);
+			// phpcs:disable WordPress.Security.NonceVerification -- reading the request only to label the change.
+			if ( '/wp-admin/admin-ajax.php' === $data['request_uri'] && isset( $_REQUEST['action'] ) ) {
+				$data['action'] = sanitize_text_field( wp_unslash( $_REQUEST['action'] ) );
+			}
+			if ( isset( $_REQUEST['post_type'] ) ) {
+				$data['post_type'] = sanitize_text_field( wp_unslash( $_REQUEST['post_type'] ) );
+			}
+			// phpcs:enable WordPress.Security.NonceVerification
+			if ( $ctx['order_id'] ) {
+				$data['order_id'] = $ctx['order_id'];
+			}
+
+			/**
+			 * Filters the text for the request a change came from (2.x filter; from 3.0.2 on it runs when the change is saved).
+			 *
+			 * @param string|false $desc       Own text, or false for none.
+			 * @param array        $data       stock, hook, user_id, request_uri, and when known action, post_type, order_id.
+			 * @param int          $product_id Product ID.
+			 * @param bool         $is_short   Short text wanted.
+			 */
+			$desc = apply_filters( 'alg_wc_stock_snapshot_request_uri_desc', false, $data, $product_id, true );
+			return is_scalar( $desc ) ? (string) $desc : '';
 		}
 
 		/**
@@ -332,7 +389,7 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Recorder' ) ) :
 		/**
 		 * Attach an order to the last row written for a product in this request.
 		 *
-		 * @version 3.0.0
+		 * @version 3.0.2
 		 * @since   3.0.0
 		 *
 		 * @param int    $product_id Product ID.
@@ -340,17 +397,21 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Recorder' ) ) :
 		 * @param int    $order_id   Order ID.
 		 */
 		protected function attach_order( $product_id, $source, $order_id ) {
-			if ( empty( $this->rows[ $product_id ] ) ) {
-				return;
-			}
-			$row_id = end( $this->rows[ $product_id ] );
-			$this->log->update(
-				$row_id,
-				array(
-					'source'   => $source,
-					'order_id' => (int) $order_id,
-				)
+			// The product's row and, for a variation, the total row written with it. Each row is attached once.
+			$row_ids = array(
+				empty( $this->rows[ $product_id ] ) ? 0 : end( $this->rows[ $product_id ] ),
+				empty( $this->total_rows[ $product_id ] ) ? 0 : $this->total_rows[ $product_id ],
 			);
+			unset( $this->rows[ $product_id ], $this->total_rows[ $product_id ] );
+			foreach ( array_filter( $row_ids ) as $row_id ) {
+				$this->log->update(
+					$row_id,
+					array(
+						'source'   => $source,
+						'order_id' => (int) $order_id,
+					)
+				);
+			}
 		}
 
 		/**

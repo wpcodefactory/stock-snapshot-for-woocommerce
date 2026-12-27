@@ -40,6 +40,21 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Log' ) ) :
 		const DB_VERSION_OPTION = 'alg_wc_stock_snapshot_db_version';
 
 		/**
+		 * Mark at the end of `context` on the total row of a variable product, when the same change is also saved on
+		 * the variation. Sums over products leave these rows out, so nothing counts twice.
+		 *
+		 * @var string
+		 */
+		const TOTAL_MARK = '[total]';
+
+		/**
+		 * Option: "yes" once a marked total row exists (stores without totals keep the lighter queries).
+		 *
+		 * @var string
+		 */
+		const TOTALS_OPTION = 'alg_wc_stock_snapshot_has_totals';
+
+		/**
 		 * Last stock per product seen in this request (product id => stock or null).
 		 *
 		 * @var array
@@ -183,12 +198,12 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Log' ) ) :
 		/**
 		 * Add a row when the stock differs from the last recorded value. Returns the row id, or 0 when nothing changed.
 		 *
-		 * @version 3.0.0
+		 * @version 3.0.2
 		 * @since   3.0.0
 		 *
 		 * @param int   $product_id Product ID.
 		 * @param mixed $stock      New stock (null: the product does not track stock).
-		 * @param array $args       source, order_id, user_id, context, note, parent_id, time (Unix, GMT), before (forced previous value), force.
+		 * @param array $args       source, order_id, user_id, context, note, parent_id, time (Unix, GMT), before (forced previous value), force, is_total (total of variations that have their own rows).
 		 *
 		 * @return int
 		 */
@@ -225,6 +240,10 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Log' ) ) :
 				'context'      => isset( $args['context'] ) ? substr( (string) $args['context'], 0, 191 ) : '',
 				'note'         => isset( $args['note'] ) ? substr( sanitize_text_field( (string) $args['note'] ), 0, 255 ) : '',
 			);
+			if ( ! empty( $args['is_total'] ) ) {
+				$data['context'] = self::with_total_mark( $data['context'] );
+				update_option( self::TOTALS_OPTION, 'yes', false );
+			}
 			global $wpdb;
 			$ok = $wpdb->insert( self::table(), $data ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- own table.
 			if ( ! $ok ) {
@@ -258,6 +277,84 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Log' ) ) :
 		}
 
 		/**
+		 * Context with the total mark.
+		 *
+		 * @version 3.0.2
+		 * @since   3.0.2
+		 *
+		 * @param string $context Context.
+		 *
+		 * @return string
+		 */
+		protected static function with_total_mark( $context ) {
+			return ltrim( substr( (string) $context, 0, 190 - strlen( self::TOTAL_MARK ) ) . ' ' . self::TOTAL_MARK );
+		}
+
+		/**
+		 * Mark a saved row as the total of variations that have their own rows.
+		 *
+		 * @version 3.0.2
+		 * @since   3.0.2
+		 *
+		 * @param int    $id      Row ID.
+		 * @param string $context Its context now.
+		 */
+		public function mark_total( $id, $context ) {
+			if ( false !== strpos( (string) $context, self::TOTAL_MARK ) ) {
+				return;
+			}
+			$this->update( $id, array( 'context' => self::with_total_mark( $context ) ) );
+			update_option( self::TOTALS_OPTION, 'yes', false );
+		}
+
+		/**
+		 * SQL condition that leaves out marked total rows (empty when the store has none).
+		 *
+		 * @version 3.0.2
+		 * @since   3.0.2
+		 *
+		 * @return string Starts with " AND ", or ''. No placeholders or percent signs.
+		 */
+		public static function no_totals_sql() {
+			return ( 'yes' === get_option( self::TOTALS_OPTION, 'no' ) ) ? " AND INSTR(context, '" . self::TOTAL_MARK . "') = 0" : '';
+		}
+
+		/**
+		 * The adjustment that a row undid (0: the row is not an undo).
+		 *
+		 * @version 3.0.2
+		 * @since   3.0.2
+		 *
+		 * @param array $row Row.
+		 *
+		 * @return int Row ID.
+		 */
+		public function undo_of( $row ) {
+			if ( 'adjust' !== $row['source'] ) {
+				return 0;
+			}
+			if ( preg_match( '/ undo:(\d+)/', $row['context'], $m ) ) {
+				return (int) $m[1];
+			}
+			// 3.0.0 and 3.0.1 only wrote "undo of change #12" (translated) in the note: check that row 12 is the undone one.
+			if ( 'reason:other' !== $row['context'] || null === $row['change_qty'] || ! preg_match_all( '/#(\d+)/', $row['note'], $m ) ) {
+				return 0;
+			}
+			global $wpdb;
+			$table = $wpdb->alg_wc_stock_log;
+			foreach ( array_map( 'intval', $m[1] ) as $id ) {
+				$of = $wpdb->get_row( $wpdb->prepare( "SELECT product_id, source, context, change_qty FROM {$table} WHERE id = %d AND id < %d", $id, $row['id'] ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
+				if (
+					$of && 'adjust' === $of['source'] && (int) $of['product_id'] === (int) $row['product_id'] && null !== $of['change_qty'] &&
+					false !== strpos( $of['context'], ' undone' ) && self::same( (float) $of['change_qty'], - (float) $row['change_qty'] )
+				) {
+					return $id;
+				}
+			}
+			return 0;
+		}
+
+		/**
 		 * Forget cached last values (after bulk imports or deletes).
 		 *
 		 * @version 3.0.0
@@ -288,10 +385,10 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Log' ) ) :
 		/**
 		 * Build the WHERE clause for a query.
 		 *
-		 * @version 3.0.0
+		 * @version 3.0.2
 		 * @since   3.0.0
 		 *
-		 * @param array $q product_id, product_ids, include_children, from (GMT Y-m-d H:i:s), to (GMT, exclusive), source (string or array), user_id, order_id, direction (in|out), changes_only.
+		 * @param array $q product_id, product_ids, include_children, from (GMT Y-m-d H:i:s), to (GMT, exclusive), source (string or array), user_id, order_id, direction (in|out), changes_only, no_totals.
 		 *
 		 * @return string
 		 */
@@ -327,6 +424,9 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Log' ) ) :
 			}
 			if ( ! empty( $q['changes_only'] ) ) {
 				$w[] = 'change_qty IS NOT NULL';
+			}
+			if ( ! empty( $q['no_totals'] ) ) {
+				return implode( ' AND ', $w ) . self::no_totals_sql();
 			}
 			return implode( ' AND ', $w );
 		}

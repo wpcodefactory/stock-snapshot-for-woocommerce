@@ -42,7 +42,7 @@ $wpdb->query(
 // phpcs:enable
 
 if ( function_exists( 'as_unschedule_all_actions' ) ) {
-	foreach ( array( 'alg_wc_stock_snapshot_action', 'alg_wc_stock_snapshot_check_batch', 'alg_wc_stock_snapshot_import_batch', 'alg_wc_stock_snapshot_prune', 'alg_wc_stock_snapshot_report_email_action' ) as $alg_wc_ss_hook ) {
+	foreach ( array( 'alg_wc_stock_snapshot_action', 'alg_wc_stock_snapshot_check_batch', 'alg_wc_stock_snapshot_import_batch', 'alg_wc_stock_snapshot_repair_batch', 'alg_wc_stock_snapshot_prune', 'alg_wc_stock_snapshot_report_email_action' ) as $alg_wc_ss_hook ) {
 		as_unschedule_all_actions( $alg_wc_ss_hook );
 	}
 }

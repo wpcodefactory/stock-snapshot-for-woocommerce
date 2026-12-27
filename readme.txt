@@ -86,6 +86,14 @@ Every connected site gets free monthly credits. You can buy more on the AI Credi
 
 == Changelog ==
 
+= Unreleased =
+* Fix - History: a search that finds no product shows no changes, instead of the changes of all main products. The CSV follows the same rule.
+* Fix - "Total of variable products": a sale, refund or other change of a variation is counted once in the Overview, the chart and the AI numbers. History saved before this version is corrected in the background.
+* Fix - Adjust stock: "Undo" is shown when the note has a "#", for example an invoice number.
+* Fix - "By" shows "Not recorded" or "Automatic" instead of "Guest" when no guest made the change.
+* Fix - Stores that started with version 3 no longer get the "new home" notice.
+* Dev - The 2.x filters `alg_wc_stock_snapshot_request_uri_desc` (its text is now saved as the note of the change) and `alg_wc_stock_snapshot_report_product_name_add_category_list` (History and its CSV) work again; they were missing in 3.0.0 and 3.0.1.
+
 = 3.0.1 - 20/12/2026 =
 * Tweak - Admin - Free: Pro emails, the reorder planner and the extra reports show as disabled fields with a "You will need Pro" note.
 * WC tested up to: 11.3.

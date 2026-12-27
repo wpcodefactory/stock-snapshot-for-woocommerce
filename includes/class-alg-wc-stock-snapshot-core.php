@@ -112,6 +112,11 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Core' ) ) :
 				add_action( 'admin_init', array( $this, 'start_import' ) );
 			}
 
+			// Rows saved before 3.0.2: one pass, after the import.
+			if ( is_admin() && $this->jobs->repair_needed() ) {
+				add_action( 'admin_init', array( $this, 'start_repair' ), 20 );
+			}
+
 			// Admin.
 			if ( is_admin() ) {
 				$this->admin = require_once $dir . 'class-alg-wc-stock-snapshot-admin.php';
@@ -133,6 +138,18 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Core' ) ) :
 		public function start_import() {
 			if ( current_user_can( 'manage_woocommerce' ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- WooCommerce capability.
 				$this->jobs->start_import( true );
+			}
+		}
+
+		/**
+		 * Start the pass over rows saved before 3.0.2.
+		 *
+		 * @version 3.0.2
+		 * @since   3.0.2
+		 */
+		public function start_repair() {
+			if ( current_user_can( 'manage_woocommerce' ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- WooCommerce capability.
+				$this->jobs->start_repair();
 			}
 		}
 
@@ -249,7 +266,7 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Core' ) ) :
 		/**
 		 * Take a stock snapshot of one product (2.x method): records its stock when it changed.
 		 *
-		 * @version 3.0.0
+		 * @version 3.0.2
 		 * @since   1.0.0
 		 *
 		 * @param int  $product_id        Product ID.
@@ -265,7 +282,14 @@ if ( ! class_exists( 'Alg_WC_Stock_Snapshot_Core' ) ) :
 				Alg_WC_Stock_Snapshot_Recorder::total_stock( $product ) :
 				( $product->get_manage_stock() ? $product->get_stock_quantity() : null );
 			$prev  = $this->log->last_stock( $product_id );
-			$this->log->record( $product_id, $stock, array( 'source' => 'check_manual' ) );
+			$this->log->record(
+				$product_id,
+				$stock,
+				array(
+					'source'   => 'check_manual',
+					'is_total' => ( $do_count_children && $product->is_type( 'variable' ) && $this->do_variations() && ! $product->get_manage_stock() ),
+				)
+			);
 			do_action( 'alg_wc_stock_snapshot_take_snapshot_product', $product_id, $product, $stock, $index, ( false === $prev ? '-' : $prev ) );
 		}
 
