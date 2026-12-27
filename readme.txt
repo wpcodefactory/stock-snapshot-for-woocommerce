@@ -4,7 +4,7 @@ Tags: woocommerce, stock, stock history, product stock, stock snapshot
 Requires at least: 5.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.0.1
+Stable tag: 3.0.2
 License: GNU General Public License v3.0
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -86,7 +86,7 @@ Every connected site gets free monthly credits. You can buy more on the AI Credi
 
 == Changelog ==
 
-= Unreleased =
+= 3.0.2 - 27/12/2026 =
 * Fix - "Total of variable products", when the main product also has its own stock: a sale or edit of that stock no longer adds a false "Changed outside WooCommerce" line, and false amounts saved before are not counted any more. Turning the setting on or off starts a new level instead of a change.
 * Fix - Adjust stock: "Undo" shows on the variation only, not on the total of its main product.
 * Fix - Restocked products in the Overview and the AI answers: a variation is listed once, without its main product.
